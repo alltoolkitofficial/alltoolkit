@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Cropper - AllToolKit</title>
+<meta name="description" content="Crop images online for free. Select the area you need and download your cropped image as JPG, PNG or WebP.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f9fc;color:#172033;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
+header{background:#fff;border-bottom:1px solid #e8edf4;padding:18px 7%}
+.logo{font-size:27px;font-weight:800;color:#2457d6}.logo span{color:#172033}
+main{max-width:1000px;margin:35px auto;padding:0 18px 50px}
+.intro{text-align:center;margin-bottom:25px}
+h1{font-size:32px;margin:0 0 9px}.intro p{color:#667085;margin:0}
+.panel{background:#fff;border:1px solid #e7ebf2;border-radius:14px;padding:22px;margin-bottom:20px;box-shadow:0 4px 18px rgba(15,23,42,.04)}
+.upload{border:2px dashed #b8c7df;border-radius:12px;background:#f8fbff;padding:30px 15px;text-align:center}
+.upload .symbol{font-size:38px}.upload h2{font-size:19px;margin:7px 0}.upload p{color:#748094;font-size:14px;margin:0 0 15px}
+input[type=file]{display:none}
+button,.file-btn{border:0;border-radius:8px;padding:11px 17px;background:#2457d6;color:#fff;font-size:14px;font-weight:700;cursor:pointer;display:inline-block}
+button:hover,.file-btn:hover{background:#1d49b7}
+button:disabled{opacity:.5;cursor:not-allowed}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.controls button.secondary{background:#eaf0fb;color:#1e40af}
+.controls button.secondary:hover{background:#dce7fb}
+.controls button.danger{background:#fee2e2;color:#b91c1c}
+.field{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.field label{font-size:13px;font-weight:700}
+select{padding:10px;border:1px solid #dce3ee;border-radius:8px;background:#fff;color:#172033}
+.editor{display:none;margin-top:20px}
+.image-wrap{max-height:560px;min-height:180px;background:#f1f5f9;border-radius:9px;overflow:hidden;text-align:center}
+.image-wrap img{display:block;max-width:100%;max-height:560px;margin:auto}
+.status{font-size:14px;color:#667085;margin-top:14px;min-height:20px}
+.output{display:none;margin-top:20px}
+.preview{max-width:100%;max-height:380px;display:block;margin:12px auto;border:1px solid #e7ebf2;border-radius:8px}
+.note{font-size:12px;color:#748094;margin-top:8px}
+footer{text-align:center;padding:25px;color:#748094;font-size:12px}
+@media(max-width:600px){h1{font-size:27px}.panel{padding:16px}.controls{align-items:stretch}.field{width:100%}.controls button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="logo">All<span>ToolKit</span></div></header>
+<main>
+<section class="intro">
+<h1>Free Image Cropper</h1>
+<p>Crop your images easily. Select the area you want and download the result.</p>
+</section>
+
+<section class="panel">
+<div class="upload" id="uploadArea">
+<div class="symbol">✂️</div>
+<h2>Upload an image to crop</h2>
+<p>JPG, PNG and WebP supported · Maximum file size: 20 MB</p>
+<label class="file-btn" for="imageInput">Choose Image</label>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+</div>
+
+<div class="editor" id="editor">
+<div class="controls">
+<div class="field">
+<label for="aspect">Aspect ratio</label>
+<select id="aspect">
+<option value="free">Free</option>
+<option value="1">1:1 Square</option>
+<option value="1.7777778">16:9</option>
+<option value="1.5">3:2</option>
+<option value="1.3333333">4:3</option>
+<option value="0.8">4:5 Portrait</option>
+<option value="0.5625">9:16 Story</option>
+</select>
+</div>
+<button type="button" class="secondary" id="rotateLeft">↶ Rotate</button>
+<button type="button" class="secondary" id="rotateRight">Rotate ↷</button>
+<button type="button" class="secondary" id="flipH">Flip Horizontal</button>
+<button type="button" class="secondary" id="flipV">Flip Vertical</button>
+<button type="button" class="secondary" id="reset">Reset</button>
+<button type="button" class="danger" id="remove">Remove Image</button>
+</div>
+<div class="image-wrap"><img id="sourceImage" alt="Image to crop"></div>
+<div class="note">Drag the crop box to select the area. Drag its corners to adjust the crop size.</div>
+<div class="controls">
+<div class="field">
+<label for="format">Download format</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+<div class="field" id="qualityField">
+<label for="quality">JPG / WebP quality</label>
+<select id="quality">
+<option value="0.95">95% - High</option>
+<option value="0.85" selected>85% - Balanced</option>
+<option value="0.75">75% - Smaller file</option>
+</select>
+</div>
+<button type="button" id="cropDownload">Crop & Download</button>
+</div>
+<div class="status" id="status">Choose an image to get started.</div>
+</div>
+
+<div class="output" id="output">
+<h2 style="font-size:19px">Cropped Image Preview</h2>
+<img id="resultImage" class="preview" alt="Cropped image preview">
+<div class="controls" style="justify-content:center">
+<button type="button" id="downloadAgain">Download Cropped Image</button>
+</div>
+</div>
+</section>
+</main>
+<footer>© 2026 AllToolKit. All rights reserved.</footer>
+
+<script>
+const input=document.getElementById("imageInput");
+const source=document.getElementById("sourceImage");
+const editor=document.getElementById("editor");
+const statusEl=document.getElementById("status");
+const output=document.getElementById("output");
+const resultImage=document.getElementById("resultImage");
+let cropper=null, originalName="cropped-image", resultBlob=null, resultUrl=null;
+let scaleX=1,scaleY=1;
+
+function destroyCropper(){
+ if(cropper){cropper.destroy();cropper=null;}
+}
+function clearOutput(){
+ output.style.display="none";
+ resultBlob=null;
+ if(resultUrl){URL.revokeObjectURL(resultUrl);resultUrl=null;}
+ resultImage.removeAttribute("src");
+}
+input.addEventListener("change",()=>{
+ const file=input.files[0];
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+  statusEl.textContent="Please choose a JPG, PNG or WebP image.";return;
+ }
+ if(file.size>20*1024*1024){
+  statusEl.textContent="Image is larger than 20 MB. Please choose a smaller image.";return;
+ }
+ destroyCropper();clearOutput();
+ const reader=new FileReader();
+ reader.onload=()=>{
+  source.onload=()=>{
+   editor.style.display="block";
+   cropper=new Cropper(source,{
+    viewMode:1, dragMode:"crop", autoCropArea:.8,
+    responsive:true, background:false, movable:true,
+    zoomable:true, rotatable:true, scalable:true,
+    ready(){statusEl.textContent="Image ready. Adjust the crop area and download.";}
+   });
+  };
+  source.src=reader.result;
+ };
+ reader.readAsDataURL(file);
+ originalName=file.name.replace(/\.[^.]+$/,"")||"cropped-image";
+});
+document.getElementById("aspect").addEventListener("change",e=>{
+ if(cropper)cropper.setAspectRatio(e.target.value==="free"?NaN:Number(e.target.value));
+});
+document.getElementById("rotateLeft").addEventListener("click",()=>cropper&&cropper.rotate(-90));
+document.getElementById("rotateRight").addEventListener("click",()=>cropper&&cropper.rotate(90));
+document.getElementById("flipH").addEventListener("click",()=>{
+ if(cropper){scaleX*=-1;cropper.scaleX(scaleX);}
+});
+document.getElementById("flipV").addEventListener("click",()=>{
+ if(cropper){scaleY*=-1;cropper.scaleY(scaleY);}
+});
+document.getElementById("reset").addEventListener("click",()=>{
+ if(cropper){cropper.reset();scaleX=1;scaleY=1;document.getElementById("aspect").value="free";cropper.setAspectRatio(NaN);}
+ clearOutput();statusEl.textContent="Crop selection reset.";
+});
+document.getElementById("remove").addEventListener("click",()=>{
+ destroyCropper();clearOutput();source.removeAttribute("src");
+ editor.style.display="none";input.value="";
+ statusEl.textContent="Choose an image to get started.";
+});
+document.getElementById("format").addEventListener("change",e=>{
+ document.getElementById("qualityField").style.display=e.target.value==="image/png"?"none":"flex";
+});
+document.getElementById("cropDownload").addEventListener("click",()=>{
+ if(!cropper)return;
+ const format=document.getElementById("format").value;
+ const quality=Number(document.getElementById("quality").value);
+ const ext=format==="image/jpeg"?"jpg":format==="image/png"?"png":"webp";
+ const canvas=cropper.getCroppedCanvas({maxWidth:10000,maxHeight:10000,imageSmoothingEnabled:true,imageSmoothingQuality:"high",fillColor:"#ffffff"});
+ if(!canvas){statusEl.textContent="Could not crop this image. Please try again.";return;}
+ canvas.toBlob(blob=>{
+  if(!blob){statusEl.textContent="Could not create the cropped image.";return;}
+  resultBlob=blob;
+  if(resultUrl)URL.revokeObjectURL(resultUrl);
+  resultUrl=URL.createObjectURL(blob);
+  resultImage.src=resultUrl;
+  output.style.display="block";
+  const filename=originalName+"-cropped."+ext;
+  statusEl.textContent="Image cropped successfully. Output size: "+(blob.size/1024).toFixed(1)+" KB.";
+  downloadBlob(blob,filename);
+ },format,format==="image/png"?undefined:quality);
+});
+function downloadBlob(blob,filename){
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");a.href=url;a.download=filename;
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+document.getElementById("downloadAgain").addEventListener("click",()=>{
+ if(!resultBlob)return;
+ const format=document.getElementById("format").value;
+ const ext=format==="image/jpeg"?"jpg":format==="image/png"?"png":"webp";
+ downloadBlob(resultBlob,originalName+"-cropped."+ext);
+});
+</script>
+</body>
+</html>
