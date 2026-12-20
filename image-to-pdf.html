@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,78 +6,289 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Image to PDF Converter - AllToolKit</title>
 <meta name="description" content="Convert up to 100 images into one PDF online for free. Arrange images, choose page size and download your PDF.">
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f7fc;color:#172033}
-header{background:#fff;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
-.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f5f7fc;
+color:#172033
+}
+
+header{
+background:#fff;
+padding:20px 7%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #eee
+}
+
+.logo{
+font-size:27px;
+font-weight:800;
+color:#172033;
+text-decoration:none;
+display:inline-block;
+cursor:pointer
+}
+
 .logo span{color:#2457d6}
-header a:last-child{color:#2457d6;text-decoration:none;font-weight:bold}
-.container{max-width:1100px;margin:35px auto;padding:0 18px}
-.hero{text-align:center;margin-bottom:30px}
-.hero h1{font-size:36px;margin-bottom:10px}
+
+.container{
+max-width:1100px;
+margin:35px auto;
+padding:0 18px
+}
+
+.hero{
+text-align:center;
+margin-bottom:30px
+}
+
+.hero h1{
+font-size:36px;
+margin-bottom:10px
+}
+
 .hero p{color:#64748b}
-.panel{background:#fff;padding:25px;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.05);margin-bottom:22px}
-.upload{display:block;border:2px dashed #9bb5ef;border-radius:14px;padding:45px 15px;text-align:center;background:#f8faff;cursor:pointer;transition:.2s}
-.upload:hover,.upload.dragover{background:#eaf0ff;border-color:#2457d6}
-.upload strong{display:block;font-size:22px;margin-bottom:12px}
-.upload p{color:#64748b;margin:8px}
+
+.panel{
+background:#fff;
+padding:25px;
+border-radius:15px;
+box-shadow:0 5px 25px rgba(0,0,0,.05);
+margin-bottom:22px
+}
+
+.upload{
+display:block;
+border:2px dashed #9bb5ef;
+border-radius:14px;
+padding:45px 15px;
+text-align:center;
+background:#f8faff;
+cursor:pointer;
+transition:.2s
+}
+
+.upload:hover,.upload.dragover{
+background:#eaf0ff;
+border-color:#2457d6
+}
+
+.upload strong{
+display:block;
+font-size:22px;
+margin-bottom:12px
+}
+
+.upload p{
+color:#64748b;
+margin:8px
+}
+
 input,select,button{font:inherit}
-.settings{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:25px}
-.field label{display:block;font-weight:bold;margin-bottom:8px}
-.field input,.field select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
-button{border:0;border-radius:8px;padding:11px 15px;cursor:pointer;font-weight:bold}
-.primary{background:#2457d6;color:#fff}
+
+.settings{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:18px;
+margin-top:25px
+}
+
+.field label{
+display:block;
+font-weight:bold;
+margin-bottom:8px
+}
+
+.field input,.field select{
+width:100%;
+padding:13px;
+border:1px solid #cbd5e1;
+border-radius:8px;
+background:#fff
+}
+
+button{
+border:0;
+border-radius:8px;
+padding:11px 15px;
+cursor:pointer;
+font-weight:bold
+}
+
+.primary{
+background:#2457d6;
+color:#fff
+}
+
 .primary:hover{background:#1744b5}
-.secondary{background:#eaf0ff;color:#2457d6}
-button:disabled{opacity:.5;cursor:not-allowed}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.status{margin-top:18px;color:#475569}
-.preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:15px;margin-top:20px}
-.preview-card{border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fff;min-width:0}
-.preview-card img{width:100%;height:145px;object-fit:contain;background:#f1f5f9;border-radius:7px}
-.preview-card strong{display:block;font-size:13px;margin-top:9px;overflow-wrap:anywhere}
-.preview-card small{display:block;color:#64748b;margin-top:5px}
-.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.card-actions button{padding:7px 10px;font-size:12px}
-.remove-btn{background:#fee2e2;color:#b91c1c}
-.move-btn{background:#eaf0ff;color:#2457d6}
-.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:12px}
-.bar{height:100%;width:0;background:#2457d6;transition:width .2s}
-.note{font-size:13px;color:#64748b;line-height:1.6;margin-top:18px}
-footer{text-align:center;padding:25px;color:#64748b}
-@media(max-width:600px){.settings{grid-template-columns:1fr}.hero h1{font-size:29px}.panel{padding:17px}}
+
+.secondary{
+background:#eaf0ff;
+color:#2457d6
+}
+
+button:disabled{
+opacity:.5;
+cursor:not-allowed
+}
+
+.actions{
+display:flex;
+gap:12px;
+flex-wrap:wrap;
+margin-top:22px
+}
+
+.status{
+margin-top:18px;
+color:#475569
+}
+
+.preview-heading{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+flex-wrap:wrap
+}
+
+.preview-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+gap:15px;
+margin-top:20px
+}
+
+.preview-card{
+border:1px solid #e2e8f0;
+border-radius:10px;
+padding:10px;
+background:#fff;
+min-width:0
+}
+
+.preview-card img{
+width:100%;
+height:145px;
+object-fit:contain;
+background:#f1f5f9;
+border-radius:7px
+}
+
+.preview-card strong{
+display:block;
+font-size:13px;
+margin-top:9px;
+overflow-wrap:anywhere
+}
+
+.preview-card small{
+display:block;
+color:#64748b;
+margin-top:5px
+}
+
+.card-actions{
+display:flex;
+gap:7px;
+flex-wrap:wrap;
+margin-top:10px
+}
+
+.card-actions button{
+padding:7px 10px;
+font-size:12px
+}
+
+.remove-btn{
+background:#fee2e2;
+color:#b91c1c
+}
+
+.move-btn{
+background:#eaf0ff;
+color:#2457d6
+}
+
+.progress{
+height:10px;
+background:#e2e8f0;
+border-radius:20px;
+overflow:hidden;
+margin-top:12px
+}
+
+.bar{
+height:100%;
+width:0;
+background:#2457d6;
+transition:width .2s
+}
+
+.note{
+font-size:13px;
+color:#64748b;
+line-height:1.6;
+margin-top:18px
+}
+
+footer{
+text-align:center;
+padding:25px;
+color:#64748b
+}
+
+@media(max-width:600px){
+.settings{grid-template-columns:1fr}
+.hero h1{font-size:29px}
+.panel{padding:17px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<a class="logo" href="index.html"><span>All</span>ToolKit</a>
-<a href="index.html">Home</a>
+<a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/">
+All<span>ToolKit</span>
+</a>
 </header>
+
 <div class="container">
+
 <section class="hero">
 <h1>Image to PDF Converter</h1>
 <p>Combine multiple images into one PDF — quickly, easily and for free.</p>
 </section>
 
 <div class="panel">
+
 <label class="upload" id="uploadArea" for="imageInput">
 <strong>Choose Your Images</strong>
 <p>Click here or drag and drop images</p>
 <p>JPG, PNG and WebP supported</p>
 <p><b>Upload up to 100 images at once</b></p>
 </label>
+
 <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
 
 <div class="preview-heading" style="margin-top:22px">
 <div id="selectedCount" class="status">No images selected.</div>
 <button class="secondary" id="addMoreBtn" type="button">+ Add More</button>
 </div>
+
 <div id="previewGrid" class="preview-grid"></div>
 
 <div class="settings">
+
 <div class="field">
 <label for="pageSize">PDF Page Size</label>
 <select id="pageSize">
@@ -85,6 +297,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option value="original">Original Image Size</option>
 </select>
 </div>
+
 <div class="field">
 <label for="orientation">Orientation</label>
 <select id="orientation">
@@ -92,6 +305,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option value="landscape">Landscape</option>
 </select>
 </div>
+
 <div class="field">
 <label for="fitMode">Image Fit</label>
 <select id="fitMode">
@@ -99,6 +313,7 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option value="cover">Fill page (may crop)</option>
 </select>
 </div>
+
 <div class="field">
 <label for="margin">Page Margin</label>
 <select id="margin">
@@ -108,20 +323,32 @@ footer{text-align:center;padding:25px;color:#64748b}
 <option value="15">15 mm</option>
 </select>
 </div>
+
 </div>
+
 <div class="actions">
 <button class="primary" id="createBtn">Create PDF</button>
 <button class="secondary" id="clearBtn">Clear All</button>
 </div>
+
 <div class="status" id="status">Ready to create your PDF.</div>
-<div class="progress"><div class="bar" id="progressBar"></div></div>
+
+<div class="progress">
+<div class="bar" id="progressBar"></div>
+</div>
+
 <div class="actions">
 <button class="primary" id="downloadBtn" disabled>Download PDF</button>
 </div>
+
 </div>
 
-<p class="note">Privacy: Images are processed locally in your browser. They are not uploaded to our server. Processing capacity depends on your device memory, browser and image sizes. For best performance, process large batches in smaller groups.</p>
+<p class="note">
+Privacy: Images are processed locally in your browser. They are not uploaded to our server. Processing capacity depends on your device memory, browser and image sizes. For best performance, process large batches in smaller groups.
+</p>
+
 </div>
+
 <footer>© 2026 AllToolKit. All Rights Reserved.</footer>
 
 <script>
@@ -135,113 +362,315 @@ const progressBar=document.getElementById("progressBar");
 const createBtn=document.getElementById("createBtn");
 const clearBtn=document.getElementById("clearBtn");
 const downloadBtn=document.getElementById("downloadBtn");
+
 let selectedFiles=[];
 let previewUrls=[];
 let pdfBlob=null;
 let pdfUrl=null;
 
-function validImage(file){return ["image/jpeg","image/png","image/webp"].includes(file.type)}
+function validImage(file){
+return ["image/jpeg","image/png","image/webp"].includes(file.type);
+}
+
 function addFiles(fileList){
- const files=Array.from(fileList);
- const accepted=files.filter(validImage);
- if(accepted.length!==files.length) alert("Some files were skipped. Please use JPG, PNG or WebP images.");
- const remaining=100-selectedFiles.length;
- if(accepted.length>remaining) alert("Maximum 100 images allowed per batch.");
- selectedFiles.push(...accepted.slice(0,Math.max(0,remaining)));
- invalidatePdf();
- renderPreviews();
- statusText.textContent="Ready to create your PDF.";
+const files=Array.from(fileList);
+const accepted=files.filter(validImage);
+
+if(accepted.length!==files.length){
+alert("Some files were skipped. Please use JPG, PNG or WebP images.");
 }
+
+const remaining=100-selectedFiles.length;
+
+if(accepted.length>remaining){
+alert("Maximum 100 images allowed per batch.");
+}
+
+selectedFiles.push(...accepted.slice(0,Math.max(0,remaining)));
+
+invalidatePdf();
+renderPreviews();
+statusText.textContent="Ready to create your PDF.";
+}
+
 function invalidatePdf(){
- pdfBlob=null;
- if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null}
- downloadBtn.disabled=true;
+pdfBlob=null;
+
+if(pdfUrl){
+URL.revokeObjectURL(pdfUrl);
+pdfUrl=null;
 }
+
+downloadBtn.disabled=true;
+}
+
 function renderPreviews(){
- previewUrls.forEach(URL.revokeObjectURL);previewUrls=[];
- previewGrid.innerHTML="";
- selectedFiles.forEach((file,index)=>{
-  const card=document.createElement("div");card.className="preview-card";
-  const img=document.createElement("img");const url=URL.createObjectURL(file);previewUrls.push(url);img.src=url;img.alt=file.name;
-  const name=document.createElement("strong");name.textContent=(index+1)+". "+file.name;
-  const size=document.createElement("small");size.textContent=(file.size/1024).toFixed(1)+" KB";
-  const actions=document.createElement("div");actions.className="card-actions";
-  const up=document.createElement("button");up.className="move-btn";up.type="button";up.textContent="↑ Move Up";up.disabled=index===0;
-  up.addEventListener("click",()=>{[selectedFiles[index-1],selectedFiles[index]]=[selectedFiles[index],selectedFiles[index-1]];invalidatePdf();renderPreviews()});
-  const down=document.createElement("button");down.className="move-btn";down.type="button";down.textContent="↓ Move Down";down.disabled=index===selectedFiles.length-1;
-  down.addEventListener("click",()=>{[selectedFiles[index+1],selectedFiles[index]]=[selectedFiles[index],selectedFiles[index+1]];invalidatePdf();renderPreviews()});
-  const remove=document.createElement("button");remove.className="remove-btn";remove.type="button";remove.textContent="Remove";
-  remove.addEventListener("click",()=>{selectedFiles.splice(index,1);invalidatePdf();renderPreviews()});
-  actions.append(up,down,remove);card.append(img,name,size,actions);previewGrid.appendChild(card);
- });
- selectedCount.textContent=selectedFiles.length+" image(s) selected.";
+previewUrls.forEach(URL.revokeObjectURL);
+previewUrls=[];
+previewGrid.innerHTML="";
+
+selectedFiles.forEach((file,index)=>{
+
+const card=document.createElement("div");
+card.className="preview-card";
+
+const img=document.createElement("img");
+const url=URL.createObjectURL(file);
+previewUrls.push(url);
+img.src=url;
+img.alt=file.name;
+
+const name=document.createElement("strong");
+name.textContent=(index+1)+". "+file.name;
+
+const size=document.createElement("small");
+size.textContent=(file.size/1024).toFixed(1)+" KB";
+
+const actions=document.createElement("div");
+actions.className="card-actions";
+
+const up=document.createElement("button");
+up.className="move-btn";
+up.type="button";
+up.textContent="↑ Move Up";
+up.disabled=index===0;
+
+up.addEventListener("click",()=>{
+[selectedFiles[index-1],selectedFiles[index]]=
+[selectedFiles[index],selectedFiles[index-1]];
+invalidatePdf();
+renderPreviews();
+});
+
+const down=document.createElement("button");
+down.className="move-btn";
+down.type="button";
+down.textContent="↓ Move Down";
+down.disabled=index===selectedFiles.length-1;
+
+down.addEventListener("click",()=>{
+[selectedFiles[index+1],selectedFiles[index]]=
+[selectedFiles[index],selectedFiles[index+1]];
+invalidatePdf();
+renderPreviews();
+});
+
+const remove=document.createElement("button");
+remove.className="remove-btn";
+remove.type="button";
+remove.textContent="Remove";
+
+remove.addEventListener("click",()=>{
+selectedFiles.splice(index,1);
+invalidatePdf();
+renderPreviews();
+});
+
+actions.append(up,down,remove);
+card.append(img,name,size,actions);
+previewGrid.appendChild(card);
+
+});
+
+selectedCount.textContent=selectedFiles.length+" image(s) selected.";
 }
-imageInput.addEventListener("change",()=>{addFiles(imageInput.files);imageInput.value=""});
+
+imageInput.addEventListener("change",()=>{
+addFiles(imageInput.files);
+imageInput.value="";
+});
+
 addMoreBtn.addEventListener("click",()=>imageInput.click());
-["dragenter","dragover"].forEach(type=>uploadArea.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();uploadArea.classList.add("dragover")}));
-["dragleave","drop"].forEach(type=>uploadArea.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();uploadArea.classList.remove("dragover")}));
+
+["dragenter","dragover"].forEach(type=>{
+uploadArea.addEventListener(type,e=>{
+e.preventDefault();
+e.stopPropagation();
+uploadArea.classList.add("dragover");
+});
+});
+
+["dragleave","drop"].forEach(type=>{
+uploadArea.addEventListener(type,e=>{
+e.preventDefault();
+e.stopPropagation();
+uploadArea.classList.remove("dragover");
+});
+});
+
 uploadArea.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
 
 function loadImage(file){
- return new Promise((resolve,reject)=>{
-  const url=URL.createObjectURL(file);const img=new Image();
-  img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};
-  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not load "+file.name))};
-  img.src=url;
- });
+return new Promise((resolve,reject)=>{
+const url=URL.createObjectURL(file);
+const img=new Image();
+
+img.onload=()=>{
+URL.revokeObjectURL(url);
+resolve(img);
+};
+
+img.onerror=()=>{
+URL.revokeObjectURL(url);
+reject(new Error("Could not load "+file.name));
+};
+
+img.src=url;
+});
 }
+
 function imageToDataUrl(img){
- const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
- const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0);
- return canvas.toDataURL("image/jpeg",0.92);
+const canvas=document.createElement("canvas");
+canvas.width=img.naturalWidth;
+canvas.height=img.naturalHeight;
+
+const ctx=canvas.getContext("2d");
+ctx.fillStyle="#ffffff";
+ctx.fillRect(0,0,canvas.width,canvas.height);
+ctx.drawImage(img,0,0);
+
+return canvas.toDataURL("image/jpeg",0.92);
 }
+
 function getPageDimensions(size,orientation,img){
- if(size==="original") return {w:img.naturalWidth*0.264583,h:img.naturalHeight*0.264583};
- let w=size==="letter"?215.9:210,h=size==="letter"?279.4:297;
- if(orientation==="landscape") [w,h]=[h,w];
- return {w,h};
+if(size==="original"){
+return {
+w:img.naturalWidth*0.264583,
+h:img.naturalHeight*0.264583
+};
 }
+
+let w=size==="letter"?215.9:210;
+let h=size==="letter"?279.4:297;
+
+if(orientation==="landscape"){
+[w,h]=[h,w];
+}
+
+return {w,h};
+}
+
 createBtn.addEventListener("click",async()=>{
- if(!selectedFiles.length){alert("Please select images first.");return}
- if(!window.jspdf||!window.jspdf.jsPDF){alert("PDF library could not load. Please check your internet connection and reload the page.");return}
- createBtn.disabled=true;downloadBtn.disabled=true;invalidatePdf();progressBar.style.width="0%";
- try{
-  const {jsPDF}=window.jspdf;
-  const pageSize=document.getElementById("pageSize").value;
-  const orientation=document.getElementById("orientation").value;
-  const fitMode=document.getElementById("fitMode").value;
-  const margin=Number(document.getElementById("margin").value);
-  let doc=null;
-  for(let i=0;i<selectedFiles.length;i++){
-   statusText.textContent="Adding image "+(i+1)+" of "+selectedFiles.length+"...";
-   const img=await loadImage(selectedFiles[i]);
-   const dims=getPageDimensions(pageSize,orientation,img);
-   if(!doc) doc=new jsPDF({orientation:pageSize==="original"?(img.naturalWidth>=img.naturalHeight?"landscape":"portrait"):orientation,unit:"mm",format:pageSize==="original"?[dims.w,dims.h]:pageSize});
-   else doc.addPage(pageSize==="original"?[dims.w,dims.h]:pageSize,pageSize==="original"?(img.naturalWidth>=img.naturalHeight?"landscape":"portrait"):orientation);
-   const pageW=doc.internal.pageSize.getWidth(),pageH=doc.internal.pageSize.getHeight();
-   const availableW=Math.max(1,pageW-margin*2),availableH=Math.max(1,pageH-margin*2);
-   const scale=fitMode==="cover"?Math.max(availableW/img.naturalWidth,availableH/img.naturalHeight):Math.min(availableW/img.naturalWidth,availableH/img.naturalHeight);
-   const drawW=img.naturalWidth*scale,drawH=img.naturalHeight*scale;
-   const x=(pageW-drawW)/2,y=(pageH-drawH)/2;
-   doc.addImage(imageToDataUrl(img),"JPEG",x,y,drawW,drawH,undefined,"FAST");
-   progressBar.style.width=Math.round(((i+1)/selectedFiles.length)*100)+"%";
-  }
-  pdfBlob=doc.output("blob");pdfUrl=URL.createObjectURL(pdfBlob);
-  downloadBtn.disabled=false;
-  statusText.textContent="PDF created successfully with "+selectedFiles.length+" page(s).";
- }catch(error){statusText.textContent="Could not create PDF: "+error.message;alert("PDF creation failed. Please try fewer or smaller images.")}
- finally{createBtn.disabled=false}
+
+if(!selectedFiles.length){
+alert("Please select images first.");
+return;
+}
+
+if(!window.jspdf||!window.jspdf.jsPDF){
+alert("PDF library could not load. Please check your internet connection and reload the page.");
+return;
+}
+
+createBtn.disabled=true;
+downloadBtn.disabled=true;
+invalidatePdf();
+progressBar.style.width="0%";
+
+try{
+
+const {jsPDF}=window.jspdf;
+
+const pageSize=document.getElementById("pageSize").value;
+const orientation=document.getElementById("orientation").value;
+const fitMode=document.getElementById("fitMode").value;
+const margin=Number(document.getElementById("margin").value);
+
+let doc=null;
+
+for(let i=0;i<selectedFiles.length;i++){
+
+statusText.textContent="Adding image "+(i+1)+" of "+selectedFiles.length+"...";
+
+const img=await loadImage(selectedFiles[i]);
+const dims=getPageDimensions(pageSize,orientation,img);
+
+if(!doc){
+doc=new jsPDF({
+orientation:pageSize==="original"?
+(img.naturalWidth>=img.naturalHeight?"landscape":"portrait"):orientation,
+unit:"mm",
+format:pageSize==="original"?[dims.w,dims.h]:pageSize
 });
+}else{
+doc.addPage(
+pageSize==="original"?[dims.w,dims.h]:pageSize,
+pageSize==="original"?
+(img.naturalWidth>=img.naturalHeight?"landscape":"portrait"):orientation
+);
+}
+
+const pageW=doc.internal.pageSize.getWidth();
+const pageH=doc.internal.pageSize.getHeight();
+
+const availableW=Math.max(1,pageW-margin*2);
+const availableH=Math.max(1,pageH-margin*2);
+
+const scale=fitMode==="cover"?
+Math.max(availableW/img.naturalWidth,availableH/img.naturalHeight):
+Math.min(availableW/img.naturalWidth,availableH/img.naturalHeight);
+
+const drawW=img.naturalWidth*scale;
+const drawH=img.naturalHeight*scale;
+
+const x=(pageW-drawW)/2;
+const y=(pageH-drawH)/2;
+
+doc.addImage(imageToDataUrl(img),"JPEG",x,y,drawW,drawH,undefined,"FAST");
+
+progressBar.style.width=
+Math.round(((i+1)/selectedFiles.length)*100)+"%";
+}
+
+pdfBlob=doc.output("blob");
+pdfUrl=URL.createObjectURL(pdfBlob);
+
+downloadBtn.disabled=false;
+
+statusText.textContent=
+"PDF created successfully with "+selectedFiles.length+" page(s).";
+
+}catch(error){
+
+statusText.textContent="Could not create PDF: "+error.message;
+alert("PDF creation failed. Please try fewer or smaller images.");
+
+}finally{
+createBtn.disabled=false;
+}
+
+});
+
 downloadBtn.addEventListener("click",()=>{
- if(!pdfBlob)return;
- const url=pdfUrl||URL.createObjectURL(pdfBlob);
- const link=document.createElement("a");link.href=url;link.download="AllToolKit-Images.pdf";link.click();
+if(!pdfBlob)return;
+
+const url=pdfUrl||URL.createObjectURL(pdfBlob);
+const link=document.createElement("a");
+
+link.href=url;
+link.download="AllToolKit-Images.pdf";
+link.click();
 });
+
 clearBtn.addEventListener("click",()=>{
- selectedFiles=[];invalidatePdf();previewUrls.forEach(URL.revokeObjectURL);previewUrls=[];
- imageInput.value="";previewGrid.innerHTML="";selectedCount.textContent="No images selected.";
- statusText.textContent="Ready to create your PDF.";progressBar.style.width="0%";createBtn.disabled=false;
+
+selectedFiles=[];
+invalidatePdf();
+
+previewUrls.forEach(URL.revokeObjectURL);
+previewUrls=[];
+
+imageInput.value="";
+previewGrid.innerHTML="";
+selectedCount.textContent="No images selected.";
+
+statusText.textContent="Ready to create your PDF.";
+progressBar.style.width="0%";
+createBtn.disabled=false;
+
 });
+
 </script>
+
 </body>
 </html>
