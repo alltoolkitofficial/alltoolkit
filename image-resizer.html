@@ -5,95 +5,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bulk Image Resizer - AllToolKit</title>
-<meta name="description" content="Resize multiple images online for free. Change image dimensions, preserve aspect ratio and download resized images in bulk.">
-
+<meta name="description" content="Resize up to 100 images online for free. Preview, resize and download images in bulk.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:#f5f7fc;color:#172033;
-}
-header{
- background:#fff;padding:20px 7%;
- display:flex;justify-content:space-between;
- align-items:center;border-bottom:1px solid #eee;
-}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fc;color:#172033}
+header{background:#fff;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
 .logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}
 .logo span{color:#2457d6}
 header a:last-child{color:#2457d6;text-decoration:none;font-weight:bold}
-.container{max-width:950px;margin:35px auto;padding:0 18px}
+.container{max-width:1100px;margin:35px auto;padding:0 18px}
 .hero{text-align:center;margin-bottom:30px}
 .hero h1{font-size:36px;margin-bottom:10px}
 .hero p{color:#64748b}
-.panel{
- background:#fff;padding:25px;border-radius:15px;
- box-shadow:0 5px 25px rgba(0,0,0,.05);margin-bottom:22px;
-}
-.upload{
-  display:block;
-  width:100%;
-  border:2px dashed #9bb5ef;
-  border-radius:12px;
-  padding:40px 15px;
-  text-align:center;
-  background:#f8faff;
-  cursor:pointer;
-}
-.upload:hover{background:#eef4ff}
- .upload{
-  display:block;
-  width:100%;
-}
-.selected-preview{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
-  gap:12px;
-  margin-top:16px;
-}
-.selected-preview img{
-  width:100%;
-  height:100px;
-  object-fit:contain;
-  background:#f1f5f9;
-  border-radius:8px;
-  border:1px solid #e2e8f0;
-  padding:5px;
-}
-.upload strong{display:block;font-size:20px;margin-bottom:10px}
-.upload p{color:#64748b}
+.panel{background:#fff;padding:25px;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.05);margin-bottom:22px}
+.upload{display:block;border:2px dashed #9bb5ef;border-radius:14px;padding:55px 15px;text-align:center;background:#f8faff;cursor:pointer;transition:.2s}
+.upload:hover,.upload.dragover{background:#eaf0ff;border-color:#2457d6}
+.upload strong{display:block;font-size:22px;margin-bottom:12px}
+.upload p{color:#64748b;margin:8px}
 input,select,button{font:inherit}
-.settings{
- display:grid;grid-template-columns:repeat(2,1fr);
- gap:18px;margin-top:22px;
-}
+.settings{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:25px}
 .field label{display:block;font-weight:bold;margin-bottom:8px}
-.field input,.field select{
- width:100%;padding:12px;border:1px solid #cbd5e1;
- border-radius:8px;background:white;
-}
+.field input,.field select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
 .check{display:flex;align-items:center;gap:9px;margin-top:18px}
-button{
- border:0;border-radius:8px;padding:13px 18px;
- cursor:pointer;font-weight:bold;
-}
-.primary{background:#2457d6;color:white}
+button{border:0;border-radius:8px;padding:13px 18px;cursor:pointer;font-weight:bold}
+.primary{background:#2457d6;color:#fff}
 .primary:hover{background:#1744b5}
 .secondary{background:#eaf0ff;color:#2457d6}
 button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .status{margin-top:18px;color:#475569}
-.progress{
- height:10px;background:#e2e8f0;border-radius:20px;
- overflow:hidden;margin-top:12px;
-}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:12px}
 .bar{height:100%;width:0;background:#2457d6;transition:width .2s}
+.preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;margin-top:20px}
+.preview-card{border:1px solid #e2e8f0;border-radius:10px;padding:10px;min-width:0;background:#fff}
+.preview-card img{width:100%;height:145px;object-fit:contain;background:#f1f5f9;border-radius:7px}
+.preview-card strong{display:block;font-size:13px;margin-top:9px;overflow-wrap:anywhere}
+.preview-card small{display:block;color:#64748b;margin-top:5px}
+.remove-btn{background:#fee2e2;color:#b91c1c;padding:7px 10px;margin-top:9px;font-size:12px}
 .file-list{display:grid;gap:12px;margin-top:18px}
-.file{
- display:flex;align-items:center;gap:14px;
- padding:12px;border:1px solid #e2e8f0;border-radius:10px;
-}
+.file{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid #e2e8f0;border-radius:10px}
 .file img{width:65px;height:65px;object-fit:contain;background:#f1f5f9;border-radius:7px}
 .file-info{flex:1;min-width:0}
 .file-info strong{display:block;overflow-wrap:anywhere}
@@ -102,111 +55,108 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .note{font-size:13px;color:#64748b;line-height:1.6;margin-top:18px}
 footer{text-align:center;padding:25px;color:#64748b}
 @media(max-width:600px){
- .settings{grid-template-columns:1fr}
- .hero h1{font-size:29px}
- .panel{padding:17px}
- .file{flex-wrap:wrap}
+.settings{grid-template-columns:1fr}
+.hero h1{font-size:29px}
+.panel{padding:17px}
+.file{flex-wrap:wrap}
 }
 </style>
 </head>
 
 <body>
-
 <header>
- <a class="logo" href="index.html"><span>All</span>ToolKit</a>
- <a href="index.html">Home</a>
+<a class="logo" href="index.html"><span>All</span>ToolKit</a>
+<a href="index.html">Home</a>
 </header>
 
 <div class="container">
-
 <section class="hero">
- <h1>Bulk Image Resizer</h1>
- <p>Resize multiple images online — quickly, easily and for free.</p>
+<h1>Bulk Image Resizer</h1>
+<p>Resize multiple images online — quickly, easily and for free.</p>
 </section>
 
 <div class="panel">
+<label class="upload" id="uploadArea" for="imageInput">
+<strong>Choose Your Images</strong>
+<p>Click here or drag and drop images</p>
+<p>JPG, PNG and WebP supported</p>
+<p><b>Upload up to 100 images at once</b></p>
+</label>
 
- <label class="upload" for="imageInput">
-  <strong>Choose Your Images</strong>
-  <p>Click here or drag and drop images</p>
-  <p>JPG, PNG and WebP supported</p>
-  <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
- </label>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
 
- <div id="selectedCount" class="status">No images selected.</div>
+<div class="preview-heading" style="margin-top:22px">
+<div id="selectedCount" class="status">No images selected.</div>
+<button class="secondary" id="addMoreBtn" type="button">+ Add More</button>
+</div>
 
- <div class="settings">
+<div id="previewGrid" class="preview-grid"></div>
 
-  <div class="field">
-   <label for="width">Width (px)</label>
-   <input type="number" id="width" value="1000" min="1" max="10000">
-  </div>
+<div class="settings">
+<div class="field">
+<label for="width">Width (px)</label>
+<input type="number" id="width" value="1000" min="1" max="10000">
+</div>
+<div class="field">
+<label for="height">Height (px)</label>
+<input type="number" id="height" value="1000" min="1" max="10000">
+</div>
+<div class="field">
+<label for="format">Output Format</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+<div class="field">
+<label for="quality">Image Quality</label>
+<select id="quality">
+<option value="0.9">High (90%)</option>
+<option value="0.8" selected>Good (80%)</option>
+<option value="0.7">Medium (70%)</option>
+<option value="0.6">Small Size (60%)</option>
+</select>
+</div>
+</div>
 
-  <div class="field">
-   <label for="height">Height (px)</label>
-   <input type="number" id="height" value="1000" min="1" max="10000">
-  </div>
+<label class="check">
+<input type="checkbox" id="keepRatio" checked>
+Keep Aspect Ratio
+</label>
 
-  <div class="field">
-   <label for="format">Output Format</label>
-   <select id="format">
-    <option value="image/jpeg">JPG</option>
-    <option value="image/png">PNG</option>
-    <option value="image/webp">WebP</option>
-   </select>
-  </div>
+<div class="actions">
+<button class="primary" id="resizeBtn">Resize Images</button>
+<button class="secondary" id="clearBtn">Clear All</button>
+</div>
 
-  <div class="field">
-   <label for="quality">Image Quality</label>
-   <select id="quality">
-    <option value="0.9">High (90%)</option>
-    <option value="0.8" selected>Good (80%)</option>
-    <option value="0.7">Medium (70%)</option>
-    <option value="0.6">Small Size (60%)</option>
-   </select>
-  </div>
-
- </div>
-
- <label class="check">
-  <input type="checkbox" id="keepRatio" checked>
-  Keep Aspect Ratio
- </label>
-
- <div class="actions">
-  <button class="primary" id="resizeBtn">Resize Images</button>
-  <button class="secondary" id="clearBtn">Clear All</button>
- </div>
-
- <div class="status" id="status">Ready to resize your images.</div>
- <div class="progress"><div class="bar" id="progressBar"></div></div>
-
+<div class="status" id="status">Ready to resize your images.</div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
 </div>
 
 <div class="panel">
- <h2>Resized Images</h2>
- <div id="results" class="file-list">
-  <p class="status">Your resized images will appear here.</p>
- </div>
- <div class="actions">
-  <button class="primary" id="zipBtn" disabled>Download All as ZIP</button>
- </div>
+<h2>Resized Images</h2>
+<div id="results" class="file-list">
+<p class="status">Your resized images will appear here.</p>
+</div>
+<div class="actions">
+<button class="primary" id="zipBtn" disabled>Download All as ZIP</button>
+</div>
 </div>
 
 <p class="note">
- Privacy: Images are processed locally in your browser. They are not uploaded to our server.
- Processing capacity depends on your device memory, browser and image sizes.
- For best performance, process large batches in smaller groups.
+Privacy: Images are processed locally in your browser. They are not uploaded to our server.
+Processing capacity depends on your device memory, browser and image sizes.
+For best performance, process large batches in smaller groups.
 </p>
-
 </div>
 
-<footer>
- © 2026 AllToolKit. All Rights Reserved.
-</footer>
+<footer>© 2026 AllToolKit. All Rights Reserved.</footer>
 
 <script>
 const imageInput = document.getElementById("imageInput");
+const uploadArea = document.getElementById("uploadArea");
+const addMoreBtn = document.getElementById("addMoreBtn");
 const resizeBtn = document.getElementById("resizeBtn");
 const clearBtn = document.getElementById("clearBtn");
 const zipBtn = document.getElementById("zipBtn");
@@ -214,292 +164,289 @@ const results = document.getElementById("results");
 const statusText = document.getElementById("status");
 const progressBar = document.getElementById("progressBar");
 const selectedCount = document.getElementById("selectedCount");
+const previewGrid = document.getElementById("previewGrid");
 
 let selectedFiles = [];
 let completedImages = [];
+let previewUrls = [];
 
-imageInput.addEventListener("change", () => {
- selectedFiles = Array.from(imageInput.files || []);
- completedImages = [];
- results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
- zipBtn.disabled = true;
+function isValidImage(file){
+return ["image/jpeg","image/png","image/webp"].includes(file.type);
+}
 
- selectedCount.textContent =
- selectedFiles.length + " image(s) selected.";
+function addFiles(files){
+const incoming = Array.from(files).filter(isValidImage);
+const invalidCount = Array.from(files).length - incoming.length;
 
- statusText.textContent = selectedFiles.length
- ? "Ready to resize your images."
- : "No images selected.";
+if(invalidCount) alert("Some files were skipped. Please use JPG, PNG or WebP images.");
+
+const remaining = 100 - selectedFiles.length;
+if(incoming.length > remaining){
+alert("Maximum 100 images allowed per batch.");
+}
+const accepted = incoming.slice(0,Math.max(0,remaining));
+
+if(!accepted.length) return;
+
+selectedFiles.push(...accepted);
+completedImages = [];
+zipBtn.disabled = true;
+results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
+renderPreviews();
+
+statusText.textContent = "Ready to resize your images.";
+}
+
+function renderPreviews(){
+previewUrls.forEach(url => URL.revokeObjectURL(url));
+previewUrls = [];
+previewGrid.innerHTML = "";
+
+selectedFiles.forEach((file,index)=>{
+const card = document.createElement("div");
+card.className = "preview-card";
+
+const img = document.createElement("img");
+const url = URL.createObjectURL(file);
+previewUrls.push(url);
+img.src = url;
+img.alt = file.name;
+
+const name = document.createElement("strong");
+name.textContent = file.name;
+
+const size = document.createElement("small");
+size.textContent = (file.size / 1024).toFixed(1) + " KB";
+
+const remove = document.createElement("button");
+remove.className = "remove-btn";
+remove.textContent = "Remove";
+remove.type = "button";
+remove.addEventListener("click",()=>{
+selectedFiles.splice(index,1);
+completedImages = [];
+zipBtn.disabled = true;
+renderPreviews();
+results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
+statusText.textContent = "Ready to resize your images.";
 });
 
-document.getElementById("keepRatio").addEventListener("change", e => {
- document.getElementById("height").disabled = e.target.checked;
+card.append(img,name,size,remove);
+previewGrid.appendChild(card);
+});
+
+selectedCount.textContent = selectedFiles.length + " image(s) selected.";
+}
+
+imageInput.addEventListener("change",()=>{
+addFiles(imageInput.files);
+imageInput.value = "";
+});
+
+addMoreBtn.addEventListener("click",()=>imageInput.click());
+
+["dragenter","dragover"].forEach(eventName=>{
+uploadArea.addEventListener(eventName,event=>{
+event.preventDefault();
+event.stopPropagation();
+uploadArea.classList.add("dragover");
+});
+});
+
+["dragleave","drop"].forEach(eventName=>{
+uploadArea.addEventListener(eventName,event=>{
+event.preventDefault();
+event.stopPropagation();
+uploadArea.classList.remove("dragover");
+});
+});
+
+uploadArea.addEventListener("drop",event=>{
+addFiles(event.dataTransfer.files);
+});
+
+document.getElementById("keepRatio").addEventListener("change",e=>{
+document.getElementById("height").disabled = e.target.checked;
 });
 
 function loadImage(file){
- return new Promise((resolve,reject)=>{
-  const url = URL.createObjectURL(file);
-  const img = new Image();
-
-  img.onload = () => {
-   URL.revokeObjectURL(url);
-   resolve(img);
-  };
-
-  img.onerror = () => {
-   URL.revokeObjectURL(url);
-   reject(new Error("Could not load image"));
-  };
-
-  img.src = url;
- });
+return new Promise((resolve,reject)=>{
+const url = URL.createObjectURL(file);
+const img = new Image();
+img.onload = ()=>{
+URL.revokeObjectURL(url);
+resolve(img);
+};
+img.onerror = ()=>{
+URL.revokeObjectURL(url);
+reject(new Error("Could not load image"));
+};
+img.src = url;
+});
 }
 
 function canvasToBlob(canvas,type,quality){
- return new Promise((resolve,reject)=>{
-  canvas.toBlob(blob=>{
-   if(blob) resolve(blob);
-   else reject(new Error("Image conversion failed"));
-  },type,quality);
- });
+return new Promise((resolve,reject)=>{
+canvas.toBlob(blob=>{
+if(blob) resolve(blob);
+else reject(new Error("Image conversion failed"));
+},type,quality);
+});
 }
 
 function safeName(name){
- return name.replace(/\.[^/.]+$/,"")
- .replace(/[<>:"/\\|?*]/g,"_");
+return name.replace(/\.[^/.]+$/,"").replace(/[<>:"/\\|?*]/g,"_");
 }
 
 async function resizeOne(file){
- const img = await loadImage(file);
+const img = await loadImage(file);
+const targetWidth = Number(document.getElementById("width").value);
+const targetHeight = Number(document.getElementById("height").value);
+const keepRatio = document.getElementById("keepRatio").checked;
+const type = document.getElementById("format").value;
+const quality = Number(document.getElementById("quality").value);
 
- const targetWidth = Number(document.getElementById("width").value);
- const targetHeight = Number(document.getElementById("height").value);
- const keepRatio = document.getElementById("keepRatio").checked;
- const type = document.getElementById("format").value;
- const quality = Number(document.getElementById("quality").value);
+if(!targetWidth || targetWidth < 1 || targetWidth > 10000) throw new Error("Invalid width");
+if(!targetHeight || targetHeight < 1 || targetHeight > 10000) throw new Error("Invalid height");
 
- if(!targetWidth || targetWidth < 1 || targetWidth > 10000)
-  throw new Error("Invalid width");
+let width = targetWidth;
+let height = targetHeight;
 
- if(!targetHeight || targetHeight < 1 || targetHeight > 10000)
-  throw new Error("Invalid height");
+if(keepRatio){
+const ratio = Math.min(targetWidth/img.width,targetHeight/img.height);
+width = Math.max(1,Math.round(img.width*ratio));
+height = Math.max(1,Math.round(img.height*ratio));
+}
 
- let width = targetWidth;
- let height = targetHeight;
+const canvas = document.createElement("canvas");
+canvas.width = width;
+canvas.height = height;
+const ctx = canvas.getContext("2d");
 
- if(keepRatio){
-  const ratio = Math.min(
-   targetWidth / img.width,
-   targetHeight / img.height
-  );
-  width = Math.max(1,Math.round(img.width * ratio));
-  height = Math.max(1,Math.round(img.height * ratio));
- }
+if(type === "image/jpeg"){
+ctx.fillStyle = "#ffffff";
+ctx.fillRect(0,0,width,height);
+}
 
- const canvas = document.createElement("canvas");
- canvas.width = width;
- canvas.height = height;
+ctx.drawImage(img,0,0,width,height);
+const blob = await canvasToBlob(canvas,type,quality);
+const ext = type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
 
- const ctx = canvas.getContext("2d");
-
- if(type === "image/jpeg"){
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0,0,width,height);
- }
-
- ctx.drawImage(img,0,0,width,height);
-
- const blob = await canvasToBlob(canvas,type,quality);
- const ext = type === "image/jpeg" ? "jpg" :
-             type === "image/png" ? "png" : "webp";
-
- return {
-  name: safeName(file.name) + "-resized." + ext,
-  blob,
-  width,
-  height
- };
+return {
+name:safeName(file.name)+"-resized."+ext,
+blob,width,height
+};
 }
 
 function addResult(item){
- const url = URL.createObjectURL(item.blob);
+const url = URL.createObjectURL(item.blob);
+const row = document.createElement("div");
+row.className = "file";
 
- const row = document.createElement("div");
- row.className = "file";
+const preview = document.createElement("img");
+preview.src = url;
+preview.alt = "Resized image preview";
 
- const preview = document.createElement("img");
- preview.src = url;
- preview.alt = "Resized image preview";
+const info = document.createElement("div");
+info.className = "file-info";
 
- const info = document.createElement("div");
- info.className = "file-info";
+const name = document.createElement("strong");
+name.textContent = item.name;
 
- const name = document.createElement("strong");
- name.textContent = item.name;
+const dimensions = document.createElement("small");
+dimensions.textContent = item.width+" × "+item.height+" pixels";
 
- const dimensions = document.createElement("small");
- dimensions.textContent =
- item.width + " × " + item.height + " pixels";
+info.append(name,dimensions);
 
- info.append(name,dimensions);
+const link = document.createElement("a");
+link.href = url;
+link.download = item.name;
+link.textContent = "Download";
 
- const link = document.createElement("a");
- link.href = url;
- link.download = item.name;
- link.textContent = "Download";
-
- row.append(preview,info,link);
- results.appendChild(row);
+row.append(preview,info,link);
+results.appendChild(row);
 }
 
-resizeBtn.addEventListener("click", async()=>{
- if(!selectedFiles.length){
-  alert("Please select images first.");
-  return;
- }
+resizeBtn.addEventListener("click",async()=>{
+if(!selectedFiles.length){
+alert("Please select images first.");
+return;
+}
 
- if(selectedFiles.length > 100){
-  alert("Please select up to 100 images per batch.");
-  return;
- }
+resizeBtn.disabled = true;
+zipBtn.disabled = true;
+completedImages = [];
+results.innerHTML = "";
+progressBar.style.width = "0%";
 
- if(!Number(document.getElementById("width").value) ||
-    !Number(document.getElementById("height").value)){
-  alert("Please enter valid image dimensions.");
-  return;
- }
+let failed = 0;
 
- resizeBtn.disabled = true;
- zipBtn.disabled = true;
- completedImages = [];
- results.innerHTML = "";
+for(let i=0;i<selectedFiles.length;i++){
+statusText.textContent = "Processing image "+(i+1)+" of "+selectedFiles.length;
 
- progressBar.style.width = "0%";
+try{
+const item = await resizeOne(selectedFiles[i]);
+completedImages.push(item);
+addResult(item);
+}catch(error){
+failed++;
+const message = document.createElement("p");
+message.className = "status";
+message.textContent = selectedFiles[i].name+": "+error.message;
+results.appendChild(message);
+}
 
- let failed = 0;
+progressBar.style.width = Math.round(((i+1)/selectedFiles.length)*100)+"%";
+}
 
- for(let i=0;i<selectedFiles.length;i++){
-  statusText.textContent =
-  "Processing image " + (i+1) + " of " + selectedFiles.length;
-
-  try{
-   const item = await resizeOne(selectedFiles[i]);
-   completedImages.push(item);
-   addResult(item);
-  }catch(error){
-   failed++;
-   const message = document.createElement("p");
-   message.className = "status";
-   message.textContent =
-   selectedFiles[i].name + ": " + error.message;
-   results.appendChild(message);
-  }
-
-  progressBar.style.width =
-  Math.round(((i+1)/selectedFiles.length)*100) + "%";
- }
-
- statusText.textContent =
- completedImages.length + " completed, " + failed + " failed.";
-
- zipBtn.disabled = completedImages.length === 0;
- resizeBtn.disabled = false;
+statusText.textContent = completedImages.length+" completed, "+failed+" failed.";
+zipBtn.disabled = completedImages.length === 0;
+resizeBtn.disabled = false;
 });
 
 zipBtn.addEventListener("click",async()=>{
- if(!completedImages.length) return;
+if(!completedImages.length) return;
 
- if(typeof JSZip === "undefined"){
-  alert("ZIP library could not load. Please check your internet connection.");
-  return;
- }
+if(typeof JSZip === "undefined"){
+alert("ZIP library could not load. Please check your internet connection.");
+return;
+}
 
- zipBtn.disabled = true;
- zipBtn.textContent = "Creating ZIP...";
+zipBtn.disabled = true;
+zipBtn.textContent = "Creating ZIP...";
 
- try{
-  const zip = new JSZip();
+try{
+const zip = new JSZip();
+completedImages.forEach(item=>zip.file(item.name,item.blob));
+const blob = await zip.generateAsync({type:"blob"});
+const url = URL.createObjectURL(blob);
+const link = document.createElement("a");
+link.href = url;
+link.download = "AllToolKit-Resized-Images.zip";
+link.click();
+setTimeout(()=>URL.revokeObjectURL(url),30000);
+}catch(error){
+alert("Could not create ZIP. Please try a smaller batch.");
+}
 
-  completedImages.forEach(item=>{
-   zip.file(item.name,item.blob);
-  });
-
-  const blob = await zip.generateAsync({type:"blob"});
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "AllToolKit-Resized-Images.zip";
-  link.click();
-
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
- }catch(error){
-  alert("Could not create ZIP. Please try a smaller batch.");
- }
-
- zipBtn.disabled = false;
- zipBtn.textContent = "Download All as ZIP";
+zipBtn.disabled = false;
+zipBtn.textContent = "Download All as ZIP";
 });
 
 clearBtn.addEventListener("click",()=>{
- selectedFiles = [];
- completedImages = [];
- imageInput.value = "";
- results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
- selectedCount.textContent = "No images selected.";
- statusText.textContent = "Ready to resize your images.";
- progressBar.style.width = "0%";
- zipBtn.disabled = true;
- resizeBtn.disabled = false;
+selectedFiles = [];
+completedImages = [];
+previewUrls.forEach(url=>URL.revokeObjectURL(url));
+previewUrls = [];
+imageInput.value = "";
+previewGrid.innerHTML = "";
+results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
+selectedCount.textContent = "No images selected.";
+statusText.textContent = "Ready to resize your images.";
+progressBar.style.width = "0%";
+zipBtn.disabled = true;
+resizeBtn.disabled = false;
 });
- 
-// Drag and Drop Image Upload
-const uploadArea = document.querySelector(".upload");
-
-["dragenter", "dragover"].forEach(eventName => {
-  uploadArea.addEventListener(eventName, event => {
-    event.preventDefault();
-    event.stopPropagation();
-    uploadArea.style.background = "#eaf0ff";
-    uploadArea.style.borderColor = "#2457d6";
-  });
-});
-
-["dragleave", "drop"].forEach(eventName => {
-  uploadArea.addEventListener(eventName, event => {
-    event.preventDefault();
-    event.stopPropagation();
-    uploadArea.style.background = "";
-    uploadArea.style.borderColor = "";
-  });
-});
-
-uploadArea.addEventListener("drop", event => {
-  const files = Array.from(event.dataTransfer.files)
-    .filter(file =>
-      ["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    );
-
-  if (files.length === 0) {
-    alert("Please drop JPG, PNG or WebP images.");
-    return;
-  }
-
-  const dataTransfer = new DataTransfer();
-  files.forEach(file => dataTransfer.items.add(file));
-
-  imageInput.files = dataTransfer.files;
-  imageInput.dispatchEvent(new Event("change", { bubbles: true }));
-});
-// Prevent browser from opening dropped image files
-window.addEventListener("dragover", function(event) {
-    event.preventDefault();
-}, false);
-
-window.addEventListener("drop", function(event) {
-    event.preventDefault();
-}, false);
 </script>
-
 </body>
 </html>
