@@ -12,6 +12,22 @@
 body{margin:0;background:#f7f9fc;color:#172033;font-family:Arial,Helvetica,sans-serif;line-height:1.5}
 header{background:#fff;border-bottom:1px solid #e8edf4;padding:18px 7%}
 .logo{font-size:27px;font-weight:800;color:#2457d6}.logo span{color:#172033}
+ header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.home-link{
+color:#2457d6;
+text-decoration:none;
+font-size:16px;
+font-weight:bold;
+}
+
+.home-link:hover{
+text-decoration:underline;
+}
 main{max-width:1000px;margin:35px auto;padding:0 18px 50px}
 .intro{text-align:center;margin-bottom:25px}
 h1{font-size:32px;margin:0 0 9px}.intro p{color:#667085;margin:0}
@@ -41,7 +57,10 @@ footer{text-align:center;padding:25px;color:#748094;font-size:12px}
 </style>
 </head>
 <body>
-<header><div class="logo">All<span>ToolKit</span></div></header>
+<header>
+  <div class="logo">All<span>ToolKit</span></div>
+  <a href="index.html" class="home-link">Home</a>
+</header>
 <main>
 <section class="intro">
 <h1>Free Image Cropper</h1>
