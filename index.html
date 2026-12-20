@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AllToolKit - Free Online Tools</title>
+<meta name="description" content="AllToolKit offers free online tools for images, PDF, text and everyday tasks. Simple, fast and easy to use.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f9fc;color:#172033;line-height:1.6}
+header{background:#fff;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8edf4}
+.logo{font-size:27px;font-weight:800;color:#2457d6}
+.logo span{color:#172033}
+nav a{color:#354052;text-decoration:none;margin-left:24px;font-weight:600}
+.hero{text-align:center;padding:75px 20px 65px;background:linear-gradient(135deg,#eaf1ff,#f7f9ff)}
+.hero h1{font-size:42px;line-height:1.2;margin-bottom:16px}
+.hero h1 span{color:#2457d6}
+.hero p{color:#667085;font-size:18px;margin-bottom:28px}
+.search{max-width:600px;margin:auto;display:flex;background:white;border:1px solid #dce3ee;border-radius:12px;padding:7px;box-shadow:0 8px 25px #1c3d7510}
+.search input{flex:1;border:0;outline:0;padding:13px;font-size:16px;min-width:0}
+.search button{background:#2457d6;color:white;border:0;padding:12px 23px;border-radius:8px;font-weight:bold;cursor:pointer}
+.container{max-width:1150px;margin:45px auto;padding:0 20px}
+.section-title{text-align:center;margin-bottom:28px}
+.section-title h2{font-size:29px}
+.section-title p{color:#748094;margin-top:5px}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.tool{background:white;border:1px solid #e7ebf2;border-radius:14px;padding:24px;transition:.2s}
+.tool:hover{transform:translateY(-4px);box-shadow:0 10px 25px #1c3d7512}
+.tool .emoji{font-size:32px;margin-bottom:12px}
+.tool h3{font-size:19px;margin-bottom:7px}
+.tool p{font-size:14px;color:#748094;min-height:44px}
+.tag{display:inline-block;margin-top:15px;color:#2457d6;background:#edf3ff;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.counter{background:white;border:1px solid #e7ebf2;border-radius:14px;padding:25px;margin-top:45px}
+.counter textarea{width:100%;height:140px;padding:14px;border:1px solid #dce3ee;border-radius:9px;font-size:15px;margin:15px 0;resize:vertical}
+.stats{display:flex;gap:25px;flex-wrap:wrap;color:#2457d6;font-weight:bold}
+footer{text-align:center;padding:30px;background:#172033;color:#dce3ee;margin-top:60px}
+footer p{font-size:14px}
+@media(max-width:600px){header{padding:15px 5%}nav a{margin-left:10px;font-size:13px}.hero h1{font-size:32px}.hero{padding:55px 16px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">All<span>ToolKit</span></div>
+  <nav><a href="#tools">Tools</a><a href="#about">About</a></nav>
+</header>
+
+<section class="hero">
+  <h1>All Your Tools.<br><span>All in One Place.</span></h1>
+  <p>Free, simple and powerful online tools for everyday tasks.</p>
+  <div class="search">
+    <input id="searchInput" type="text" placeholder="Search for a tool...">
+    <button onclick="searchTools()">Search</button>
+  </div>
+</section>
+
+<main class="container" id="tools">
+  <div class="section-title">
+    <h2>Explore Our Tools</h2>
+    <p>Useful tools to make your daily work easier.</p>
+  </div>
+
+  <div class="tools" id="toolGrid">
+    <div class="tool" data-name="image resizer">
+      <div class="emoji">🖼️</div>
+      <h3>Image Resizer</h3>
+      <p>Resize images to your preferred dimensions.</p>
+      <span class="tag">Image Tools</span>
+    </div>
+    <div class="tool" data-name="image compressor">
+      <div class="emoji">📦</div>
+      <h3>Image Compressor</h3>
+      <p>Reduce image file sizes while keeping quality.</p>
+      <span class="tag">Image Tools</span>
+    </div>
+    <div class="tool" data-name="word counter">
+      <div class="emoji">📝</div>
+      <h3>Word Counter</h3>
+      <p>Count words, characters and sentences instantly.</p>
+      <a href="#word-counter" class="tag">Try Now</a>
+    </div>
+    <div class="tool" data-name="qr code generator">
+      <div class="emoji">🔳</div>
+      <h3>QR Code Generator</h3>
+      <p>Create QR codes for links and text.</p>
+      <span class="tag">Coming Soon</span>
+    </div>
+    <div class="tool" data-name="age calculator">
+      <div class="emoji">🎂</div>
+      <h3>Age Calculator</h3>
+      <p>Calculate your age in years, months and days.</p>
+      <span class="tag">Coming Soon</span>
+    </div>
+  </div>
+
+  <section class="counter" id="word-counter">
+    <h2>📝 Free Word Counter</h2>
+    <p>Enter or paste your text below to count words and characters.</p>
+    <textarea id="textInput" placeholder="Start typing or paste your text here..." oninput="countText()"></textarea>
+    <div class="stats">
+      <span>Words: <b id="words">0</b></span>
+      <span>Characters: <b id="characters">0</b></span>
+      <span>Sentences: <b id="sentences">0</b></span>
+    </div>
+  </section>
+
+  <section id="about" style="text-align:center;margin-top:45px">
+    <h2>About AllToolKit</h2>
+    <p style="color:#748094;margin-top:8px">Our goal is to make everyday online tasks simple with free and easy-to-use tools.</p>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 AllToolKit. All rights reserved.</p>
+  <p>All Your Tools. All in One Place.</p>
+</footer>
+
+<script>
+function countText(){
+  const text=document.getElementById("textInput").value;
+  const words=text.trim()?text.trim().split(/\s+/).length:0;
+  const sentences=text.trim()?(text.match(/[.!?]+/g)||[]).length:0;
+  document.getElementById("words").textContent=words;
+  document.getElementById("characters").textContent=text.length;
+  document.getElementById("sentences").textContent=sentences;
+}
+function searchTools(){
+  const query=document.getElementById("searchInput").value.toLowerCase().trim();
+  document.querySelectorAll(".tool").forEach(tool=>{
+    tool.style.display=tool.dataset.name.includes(query)?"block":"none";
+  });
+}
+document.getElementById("searchInput").addEventListener("input",searchTools);
+</script>
+</body>
+</html>
