@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://alltoolkitofficial.github.io/alltoolkit/sitemap.xml
