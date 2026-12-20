@@ -452,6 +452,46 @@ clearBtn.addEventListener("click",()=>{
  zipBtn.disabled = true;
  resizeBtn.disabled = false;
 });
+ 
+// Drag and Drop Image Upload
+const uploadArea = document.querySelector(".upload");
+
+["dragenter", "dragover"].forEach(eventName => {
+  uploadArea.addEventListener(eventName, event => {
+    event.preventDefault();
+    event.stopPropagation();
+    uploadArea.style.background = "#eaf0ff";
+    uploadArea.style.borderColor = "#2457d6";
+  });
+});
+
+["dragleave", "drop"].forEach(eventName => {
+  uploadArea.addEventListener(eventName, event => {
+    event.preventDefault();
+    event.stopPropagation();
+    uploadArea.style.background = "";
+    uploadArea.style.borderColor = "";
+  });
+});
+
+uploadArea.addEventListener("drop", event => {
+  const files = Array.from(event.dataTransfer.files)
+    .filter(file =>
+      ["image/jpeg", "image/png", "image/webp"].includes(file.type)
+    );
+
+  if (files.length === 0) {
+    alert("Please drop JPG, PNG or WebP images.");
+    return;
+  }
+
+  const dataTransfer = new DataTransfer();
+  files.forEach(file => dataTransfer.items.add(file));
+
+  imageInput.files = dataTransfer.files;
+  imageInput.dispatchEvent(new Event("change", { bubbles: true }));
+});
+
 </script>
 
 </body>
