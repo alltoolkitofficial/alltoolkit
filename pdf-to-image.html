@@ -12,8 +12,10 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 header{background:#fff;border-bottom:1px solid var(--line);padding:18px 20px}
-.nav{max-width:1100px;margin:auto;font-size:21px;font-weight:700;color:var(--blue)}
-.nav span{color:var(--ink)}
+.nav{max-width:1100px;margin:auto}
+.logo{font-size:36px;font-weight:800;color:var(--ink);text-decoration:none;display:inline-block;cursor:pointer;line-height:1.2}
+.logo span{color:var(--blue)}
+.logo:hover{opacity:.9}
 main{max-width:1000px;margin:35px auto;padding:0 18px 50px}
 .intro{text-align:center;margin-bottom:26px}
 h1{font-size:32px;margin:0 0 10px}
@@ -55,7 +57,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
 </style>
 </head>
 <body>
-<header><div class="nav">All<span>ToolKit</span></div></header>
+<header>
+  <div class="nav">
+    <a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/">All<span>ToolKit</span></a>
+  </div>
+</header>
 <main>
   <section class="intro">
     <h1>PDF to Image Converter</h1>
