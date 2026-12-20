@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bulk Image Converter - AllToolKit</title>
+<meta name="description" content="Convert up to 100 JPG, PNG and WebP images online for free. Convert images in bulk and download them individually or as a ZIP.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fc;color:#172033}
+header{background:#fff;padding:20px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}
+.logo span{color:#2457d6}
+header a:last-child{color:#2457d6;text-decoration:none;font-weight:bold}
+.container{max-width:1100px;margin:35px auto;padding:0 18px}
+.hero{text-align:center;margin-bottom:30px}
+.hero h1{font-size:36px;margin-bottom:10px}
+.hero p{color:#64748b}
+.panel{background:#fff;padding:25px;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.05);margin-bottom:22px}
+.upload{display:block;border:2px dashed #9bb5ef;border-radius:14px;padding:55px 15px;text-align:center;background:#f8faff;cursor:pointer;transition:.2s}
+.upload:hover,.upload.dragover{background:#eaf0ff;border-color:#2457d6}
+.upload strong{display:block;font-size:22px;margin-bottom:12px}
+.upload p{color:#64748b;margin:8px}
+input,select,button{font:inherit}
+.field{margin-top:25px}
+.field label{display:block;font-weight:bold;margin-bottom:8px}
+.field select{width:100%;max-width:420px;padding:13px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+button{border:0;border-radius:8px;padding:13px 18px;cursor:pointer;font-weight:bold}
+.primary{background:#2457d6;color:#fff}
+.primary:hover{background:#1744b5}
+.secondary{background:#eaf0ff;color:#2457d6}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.status{margin-top:18px;color:#475569}
+.progress{height:10px;background:#e2e8f0;border-radius:20px;overflow:hidden;margin-top:12px}
+.bar{height:100%;width:0;background:#2457d6;transition:width .2s}
+.preview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;margin-top:20px}
+.preview-card{border:1px solid #e2e8f0;border-radius:10px;padding:10px;min-width:0;background:#fff}
+.preview-card img{width:100%;height:145px;object-fit:contain;background:#f1f5f9;border-radius:7px}
+.preview-card strong{display:block;font-size:13px;margin-top:9px;overflow-wrap:anywhere}
+.preview-card small{display:block;color:#64748b;margin-top:5px}
+.remove-btn{background:#fee2e2;color:#b91c1c;padding:7px 10px;margin-top:9px;font-size:12px}
+.file-list{display:grid;gap:12px;margin-top:18px}
+.file{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid #e2e8f0;border-radius:10px;min-width:0}
+.file img{width:65px;height:65px;flex:0 0 65px;object-fit:contain;background:#f1f5f9;border-radius:7px}
+.file-info{flex:1;min-width:0}
+.file-info strong{display:block;overflow-wrap:anywhere}
+.file-info small{color:#64748b}
+.file a{color:#2457d6;font-weight:bold;text-decoration:none;white-space:nowrap}
+.note{font-size:13px;color:#64748b;line-height:1.6;margin-top:18px}
+footer{text-align:center;padding:25px;color:#64748b}
+@media(max-width:600px){.hero h1{font-size:29px}.panel{padding:17px}.file{flex-wrap:wrap}.file-info{min-width:calc(100% - 90px)}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html"><span>All</span>ToolKit</a>
+<a href="index.html">Home</a>
+</header>
+<div class="container">
+<section class="hero">
+<h1>Bulk Image Converter</h1>
+<p>Convert multiple images to JPG, PNG or WebP — quickly, easily and for free.</p>
+</section>
+<div class="panel">
+<label class="upload" id="uploadArea" for="imageInput">
+<strong>Choose Your Images</strong>
+<p>Click here or drag and drop images</p>
+<p>JPG, PNG and WebP supported</p>
+<p><b>Upload up to 100 images at once</b></p>
+</label>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<div class="preview-heading" style="margin-top:22px">
+<div id="selectedCount" class="status">No images selected.</div>
+<button class="secondary" id="addMoreBtn" type="button">+ Add More</button>
+</div>
+<div id="previewGrid" class="preview-grid"></div>
+<div class="field">
+<label for="format">Convert To</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+</div>
+<div class="field">
+<label for="quality">Image Quality (for JPG and WebP)</label>
+<select id="quality">
+<option value="0.9">High (90%)</option>
+<option value="0.8" selected>Good (80%)</option>
+<option value="0.7">Medium (70%)</option>
+<option value="0.6">Small Size (60%)</option>
+</select>
+</div>
+<div class="actions">
+<button class="primary" id="convertBtn">Convert Images</button>
+<button class="secondary" id="clearBtn">Clear All</button>
+</div>
+<div class="status" id="status">Ready to convert your images.</div>
+<div class="progress"><div class="bar" id="progressBar"></div></div>
+</div>
+<div class="panel">
+<h2>Converted Images</h2>
+<div id="results" class="file-list"><p class="status">Your converted images will appear here.</p></div>
+<div class="actions"><button class="primary" id="zipBtn" disabled>Download All as ZIP</button></div>
+</div>
+<p class="note">Privacy: Images are processed locally in your browser. They are not uploaded to our server. Processing capacity depends on your device memory, browser and image sizes. For best performance, process large batches in smaller groups.</p>
+</div>
+<footer>© 2026 AllToolKit. All Rights Reserved.</footer>
+<script>
+const imageInput=document.getElementById("imageInput");
+const uploadArea=document.getElementById("uploadArea");
+const addMoreBtn=document.getElementById("addMoreBtn");
+const convertBtn=document.getElementById("convertBtn");
+const clearBtn=document.getElementById("clearBtn");
+const zipBtn=document.getElementById("zipBtn");
+const results=document.getElementById("results");
+const statusText=document.getElementById("status");
+const progressBar=document.getElementById("progressBar");
+const selectedCount=document.getElementById("selectedCount");
+const previewGrid=document.getElementById("previewGrid");
+let selectedFiles=[];
+let completedImages=[];
+let previewUrls=[];
+let resultUrls=[];
+function isValidImage(file){return ["image/jpeg","image/png","image/webp"].includes(file.type)}
+function clearResultUrls(){resultUrls.forEach(url=>URL.revokeObjectURL(url));resultUrls=[]}
+function addFiles(files){
+ const all=Array.from(files);const incoming=all.filter(isValidImage);const invalidCount=all.length-incoming.length;
+ if(invalidCount)alert("Some files were skipped. Please use JPG, PNG or WebP images.");
+ const remaining=100-selectedFiles.length;
+ if(incoming.length>remaining)alert("Maximum 100 images allowed per batch.");
+ const accepted=incoming.slice(0,Math.max(0,remaining));if(!accepted.length)return;
+ selectedFiles.push(...accepted);completedImages=[];clearResultUrls();zipBtn.disabled=true;
+ zipBtn.textContent="Download All as ZIP";results.innerHTML='<p class="status">Your converted images will appear here.</p>';
+ renderPreviews();statusText.textContent="Ready to convert your images.";progressBar.style.width="0%";
+}
+function renderPreviews(){
+ previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[];previewGrid.innerHTML="";
+ selectedFiles.forEach((file,index)=>{
+  const card=document.createElement("div");card.className="preview-card";
+  const img=document.createElement("img");const url=URL.createObjectURL(file);previewUrls.push(url);img.src=url;img.alt=file.name;
+  const name=document.createElement("strong");name.textContent=file.name;
+  const size=document.createElement("small");size.textContent=(file.size/1024).toFixed(1)+" KB";
+  const remove=document.createElement("button");remove.className="remove-btn";remove.textContent="Remove";remove.type="button";
+  remove.addEventListener("click",()=>{selectedFiles.splice(index,1);completedImages=[];clearResultUrls();zipBtn.disabled=true;renderPreviews();results.innerHTML='<p class="status">Your converted images will appear here.</p>';statusText.textContent="Ready to convert your images.";progressBar.style.width="0%";});
+  card.append(img,name,size,remove);previewGrid.appendChild(card);
+ });
+ selectedCount.textContent=selectedFiles.length+" image(s) selected.";
+}
+imageInput.addEventListener("change",()=>{addFiles(imageInput.files);imageInput.value=""});
+addMoreBtn.addEventListener("click",()=>imageInput.click());
+["dragenter","dragover"].forEach(name=>uploadArea.addEventListener(name,event=>{event.preventDefault();event.stopPropagation();uploadArea.classList.add("dragover")}));
+["dragleave","drop"].forEach(name=>uploadArea.addEventListener(name,event=>{event.preventDefault();event.stopPropagation();uploadArea.classList.remove("dragover")}));
+uploadArea.addEventListener("drop",event=>addFiles(event.dataTransfer.files));
+function loadImage(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{URL.revokeObjectURL(url);resolve(img)};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("Could not load image"))};img.src=url})}
+function canvasToBlob(canvas,type,quality){return new Promise((resolve,reject)=>{canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Image conversion failed")),type,quality)})}
+function outputExtension(type){return type==="image/jpeg"?"jpg":type==="image/png"?"png":"webp"}
+function safeName(name){return name.replace(/\.[^/.]+$/," ").trim().replace(/[<>:"/\\|?*]/g,"_")}
+async function convertOne(file){
+ const img=await loadImage(file);const type=document.getElementById("format").value;const quality=Number(document.getElementById("quality").value);
+ const canvas=document.createElement("canvas");canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;const ctx=canvas.getContext("2d");
+ if(type==="image/jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height)}
+ ctx.drawImage(img,0,0);const blob=await canvasToBlob(canvas,type,quality);
+ return {baseName:safeName(file.name),blob,width:canvas.width,height:canvas.height,ext:outputExtension(type)};
+}
+function makeUniqueNames(items){const counts={};items.forEach(item=>{const base=item.baseName;counts[base]=(counts[base]||0)+1;const suffix=counts[base]>1?"-"+counts[base]:"";item.name=base+suffix+"."+item.ext})}
+function addResult(item){
+ const url=URL.createObjectURL(item.blob);resultUrls.push(url);const row=document.createElement("div");row.className="file";
+ const preview=document.createElement("img");preview.src=url;preview.alt="Converted image preview";
+ const info=document.createElement("div");info.className="file-info";
+ const name=document.createElement("strong");name.textContent=item.name;
+ const dimensions=document.createElement("small");dimensions.textContent=item.width+" × "+item.height+" pixels";
+ info.append(name,dimensions);const link=document.createElement("a");link.href=url;link.download=item.name;link.textContent="Download";
+ row.append(preview,info,link);results.appendChild(row);
+}
+convertBtn.addEventListener("click",async()=>{
+ if(!selectedFiles.length){alert("Please select images first.");return}
+ convertBtn.disabled=true;zipBtn.disabled=true;completedImages=[];clearResultUrls();results.innerHTML="";progressBar.style.width="0%";let failed=0;
+ for(let i=0;i<selectedFiles.length;i++){
+  statusText.textContent="Converting image "+(i+1)+" of "+selectedFiles.length;
+  try{const item=await convertOne(selectedFiles[i]);completedImages.push(item)}catch(error){failed++;const message=document.createElement("p");message.className="status";message.textContent=selectedFiles[i].name+": "+error.message;results.appendChild(message)}
+  progressBar.style.width=Math.round(((i+1)/selectedFiles.length)*100)+"%";
+ }
+ makeUniqueNames(completedImages);completedImages.forEach(addResult);
+ statusText.textContent=completedImages.length+" converted, "+failed+" failed.";zipBtn.disabled=completedImages.length===0;convertBtn.disabled=false;
+});
+zipBtn.addEventListener("click",async()=>{
+ if(!completedImages.length)return;
+ if(typeof JSZip==="undefined"){alert("ZIP library could not load. Please check your internet connection.");return}
+ zipBtn.disabled=true;zipBtn.textContent="Creating ZIP...";
+ try{const zip=new JSZip();completedImages.forEach(item=>zip.file(item.name,item.blob));const blob=await zip.generateAsync({type:"blob"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="AllToolKit-Converted-Images.zip";link.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+ catch(error){alert("Could not create ZIP. Please try a smaller batch.")}
+ zipBtn.disabled=false;zipBtn.textContent="Download All as ZIP";
+});
+clearBtn.addEventListener("click",()=>{
+ selectedFiles=[];completedImages=[];previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[];clearResultUrls();imageInput.value="";previewGrid.innerHTML="";
+ results.innerHTML='<p class="status">Your converted images will appear here.</p>';selectedCount.textContent="No images selected.";statusText.textContent="Ready to convert your images.";progressBar.style.width="0%";zipBtn.disabled=true;convertBtn.disabled=false;zipBtn.textContent="Download All as ZIP";
+});
+</script>
+</body>
+</html>
