@@ -52,6 +52,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .file-info strong{display:block;overflow-wrap:anywhere}
 .file-info small{color:#64748b}
 .file a{color:#2457d6;font-weight:bold;text-decoration:none}
+.compare{margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;width:100%}
+.compare summary{color:#2457d6;font-weight:bold;cursor:pointer}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.compare-item{min-width:0;text-align:center}
+.compare-item img{width:100%;height:170px;object-fit:contain;background:#f1f5f9;border-radius:7px}
+.compare-item strong{display:block;font-size:13px;margin:7px 0;color:#334155}
+@media(max-width:480px){.compare-grid{grid-template-columns:1fr}}
 .note{font-size:13px;color:#64748b;line-height:1.6;margin-top:18px}
 footer{text-align:center;padding:25px;color:#64748b}
 @media(max-width:600px){
@@ -169,6 +176,12 @@ const previewGrid = document.getElementById("previewGrid");
 let selectedFiles = [];
 let completedImages = [];
 let previewUrls = [];
+let resultUrls = [];
+
+function clearResultUrls(){
+resultUrls.forEach(url=>URL.revokeObjectURL(url));
+resultUrls = [];
+}
 
 function isValidImage(file){
 return ["image/jpeg","image/png","image/webp"].includes(file.type);
@@ -190,6 +203,7 @@ if(!accepted.length) return;
 
 selectedFiles.push(...accepted);
 completedImages = [];
+clearResultUrls();
 zipBtn.disabled = true;
 results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
 renderPreviews();
@@ -225,6 +239,7 @@ remove.type = "button";
 remove.addEventListener("click",()=>{
 selectedFiles.splice(index,1);
 completedImages = [];
+clearResultUrls();
 zipBtn.disabled = true;
 renderPreviews();
 results.innerHTML = '<p class="status">Your resized images will appear here.</p>';
@@ -338,8 +353,10 @@ blob,width,height
 };
 }
 
-function addResult(item){
+function addResult(item, originalFile){
 const url = URL.createObjectURL(item.blob);
+const originalUrl = URL.createObjectURL(originalFile);
+resultUrls.push(url,originalUrl);
 const row = document.createElement("div");
 row.className = "file";
 
@@ -364,6 +381,35 @@ link.download = item.name;
 link.textContent = "Download";
 
 row.append(preview,info,link);
+
+const comparison = document.createElement("details");
+comparison.className = "compare";
+const summary = document.createElement("summary");
+summary.textContent = "Before / After Comparison";
+const compareGrid = document.createElement("div");
+compareGrid.className = "compare-grid";
+
+const beforeBox = document.createElement("div");
+beforeBox.className = "compare-item";
+const beforeTitle = document.createElement("strong");
+beforeTitle.textContent = "Before (Original)";
+const beforeImage = document.createElement("img");
+beforeImage.src = originalUrl;
+beforeImage.alt = "Original image";
+beforeBox.append(beforeTitle,beforeImage);
+
+const afterBox = document.createElement("div");
+afterBox.className = "compare-item";
+const afterTitle = document.createElement("strong");
+afterTitle.textContent = "After (Resized)";
+const afterImage = document.createElement("img");
+afterImage.src = url;
+afterImage.alt = "Resized image";
+afterBox.append(afterTitle,afterImage);
+
+compareGrid.append(beforeBox,afterBox);
+comparison.append(summary,compareGrid);
+row.appendChild(comparison);
 results.appendChild(row);
 }
 
@@ -376,6 +422,7 @@ return;
 resizeBtn.disabled = true;
 zipBtn.disabled = true;
 completedImages = [];
+clearResultUrls();
 results.innerHTML = "";
 progressBar.style.width = "0%";
 
@@ -387,7 +434,7 @@ statusText.textContent = "Processing image "+(i+1)+" of "+selectedFiles.length;
 try{
 const item = await resizeOne(selectedFiles[i]);
 completedImages.push(item);
-addResult(item);
+addResult(item,selectedFiles[i]);
 }catch(error){
 failed++;
 const message = document.createElement("p");
@@ -436,6 +483,7 @@ zipBtn.textContent = "Download All as ZIP";
 clearBtn.addEventListener("click",()=>{
 selectedFiles = [];
 completedImages = [];
+clearResultUrls();
 previewUrls.forEach(url=>URL.revokeObjectURL(url));
 previewUrls = [];
 imageInput.value = "";
