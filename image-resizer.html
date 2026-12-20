@@ -333,7 +333,7 @@ const blob = await canvasToBlob(canvas,type,quality);
 const ext = type === "image/jpeg" ? "jpg" : type === "image/png" ? "png" : "webp";
 
 return {
-name:safeName(file.name)+"-resized."+ext,
+name: safeName(file.name).replace(/\.[^.]+$/, "") + "." + ext,
 blob,width,height
 };
 }
