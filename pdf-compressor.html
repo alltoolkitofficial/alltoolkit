@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Compress PDF files online for free with AllToolKit. Reduce PDF file size with adjustable compression levels directly in your browser.">
+<link rel="canonical" href="https://alltoolkitofficial.github.io/alltoolkit/pdf-compressor.html">
+<title>Free PDF Compressor Online | AllToolKit</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}
+header{background:#fff;border-bottom:1px solid #e5e9f2;padding:17px 6%;display:flex;align-items:center}
+.logo{font-size:27px;font-weight:800;text-decoration:none;color:#172033;letter-spacing:-1px}
+.logo span{color:#2563eb}
+main{max-width:950px;margin:38px auto;padding:0 18px}
+.hero{text-align:center;margin-bottom:28px}
+h1{font-size:34px;margin:0 0 10px}
+.hero p{color:#64748b;margin:0}
+.panel{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.dropzone{border:2px dashed #9bb6ef;border-radius:14px;padding:34px 18px;text-align:center;background:#f8faff}
+.dropzone.drag{background:#edf4ff;border-color:#2563eb}
+.dropzone strong{display:block;font-size:18px;margin-bottom:8px}
+button,.file-button{border:0;border-radius:9px;padding:11px 17px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#e9efff;color:#1d4ed8}
+.danger{background:#fff0f0;color:#c62828}
+input[type=file]{display:none}
+.file-info{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#475569}
+.section-title{font-size:20px;margin:0 0 14px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{border:1px solid #dbe2ee;border-radius:12px;padding:16px;cursor:pointer;display:block}
+.level:has(input:checked){border:2px solid #2563eb;background:#f5f8ff;padding:15px}
+.level input{margin-right:7px;accent-color:#2563eb}
+.level strong{display:block;margin:7px 0 5px}
+.level small{color:#64748b;line-height:1.45;display:block}
+.hint,.note{font-size:13px;color:#64748b;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:17px}
+.status{margin-top:14px;padding:12px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:14px;display:none;line-height:1.5}
+.status.error{background:#fff1f2;color:#be123c}
+.status.success{background:#ecfdf5;color:#047857}
+.result{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{background:#f8fafc;border:1px solid #e5e9f2;border-radius:10px;padding:14px}
+.stat span{display:block;color:#64748b;font-size:12px;margin-bottom:6px}
+.stat strong{font-size:19px}
+.preview{display:flex;gap:14px;align-items:flex-start;margin-top:16px}
+.preview canvas{max-width:130px;height:auto;border:1px solid #e2e8f0;border-radius:6px}
+@media(max-width:650px){h1{font-size:27px}.levels,.stats{grid-template-columns:1fr}.panel{padding:17px}.preview{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
+<main>
+<section class="hero">
+<h1>Free PDF Compressor</h1>
+<p>Reduce PDF file size with simple compression options.</p>
+</section>
+
+<section class="panel">
+<div class="dropzone" id="dropZone">
+<strong>Drag & drop your PDF here</strong>
+<p class="note">or choose a PDF file from your device (maximum 50 MB)</p>
+<label class="file-button" for="pdfInput">Choose PDF</label>
+<input id="pdfInput" type="file" accept="application/pdf,.pdf">
+</div>
+<div class="file-info" id="fileInfo" style="display:none">
+<span id="fileName"></span><button class="danger" id="removeFile">Remove PDF</button>
+</div>
+<div class="status" id="status" role="status"></div>
+</section>
+
+<section class="panel" id="settings" style="display:none">
+<h2 class="section-title">Choose compression level</h2>
+<div class="levels">
+<label class="level">
+<input type="radio" name="quality" value="small" checked>
+<strong>High Compression</strong>
+<small>Smaller file size. Lower image quality may be noticeable.</small>
+</label>
+<label class="level">
+<input type="radio" name="quality" value="balanced">
+<strong>Recommended</strong>
+<small>Balance between file size and visual quality.</small>
+</label>
+<label class="level">
+<input type="radio" name="quality" value="quality">
+<strong>High Quality</strong>
+<small>Better image clarity. File size may be larger.</small>
+</label>
+</div>
+<p class="hint">Note: To reduce file size, pages are converted to compressed images. Text in the output PDF may not be selectable or searchable. Complex PDFs may look slightly different.</p>
+<div class="actions"><button id="compressBtn">Compress PDF</button></div>
+</section>
+
+<section class="panel result" id="result">
+<h2 class="section-title">Compression complete</h2>
+<div class="stats">
+<div class="stat"><span>Original size</span><strong id="originalSize">—</strong></div>
+<div class="stat"><span>Compressed size</span><strong id="compressedSize">—</strong></div>
+<div class="stat"><span>Size reduction</span><strong id="reduction">—</strong></div>
+</div>
+<div class="preview" id="previewArea"></div>
+<div class="actions"><button id="downloadBtn">Download Compressed PDF</button><button class="secondary" id="compressAgain">Compress Again</button></div>
+</section>
+
+<section class="panel">
+<p class="note">Privacy: Your PDF is processed locally in your browser. It is not uploaded to an AllToolKit server. Compression works by rasterizing PDF pages, so searchable/selectable text and interactive elements may not be retained.</p>
+</section>
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const input = document.getElementById("pdfInput");
+const dropZone = document.getElementById("dropZone");
+const statusBox = document.getElementById("status");
+const MAX_SIZE = 50 * 1024 * 1024;
+let selectedFile = null;
+let compressedBlob = null;
+let busy = false;
+
+function formatSize(bytes){
+  if(bytes < 1024) return bytes + " B";
+  if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
+  return (bytes/1024/1024).toFixed(2) + " MB";
+}
+function showStatus(message,type=""){
+  statusBox.textContent=message;
+  statusBox.className="status"+(type?" "+type:"");
+  statusBox.style.display="block";
+}
+function setBusy(value){
+  busy=value;
+  document.getElementById("compressBtn").disabled=value||!selectedFile;
+  input.disabled=value;
+}
+function resetTool(){
+  selectedFile=null;compressedBlob=null;input.value="";
+  document.getElementById("fileInfo").style.display="none";
+  document.getElementById("settings").style.display="none";
+  document.getElementById("result").style.display="none";
+  document.getElementById("previewArea").innerHTML="";
+  statusBox.style.display="none";
+  setBusy(false);
+}
+async function loadFile(file){
+  if(busy||!file)return;
+  if(!(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))){
+    showStatus("Please choose a valid PDF file.","error");return;
+  }
+  if(file.size>MAX_SIZE){showStatus("This PDF is larger than 50 MB. Please choose a smaller file.","error");return;}
+  if(!file.size){showStatus("This PDF file is empty.","error");return;}
+  resetTool();
+  selectedFile=file;
+  document.getElementById("fileName").textContent=file.name+" ("+formatSize(file.size)+")";
+  document.getElementById("fileInfo").style.display="flex";
+  showStatus("Checking PDF...");
+  try{
+    const data=new Uint8Array(await file.arrayBuffer());
+    const pdf=await pdfjsLib.getDocument({data}).promise;
+    if(!pdf.numPages)throw new Error("No pages found.");
+    document.getElementById("settings").style.display="block";
+    showStatus("PDF ready. Choose a compression level and click Compress PDF.","success");
+  }catch(err){
+    selectedFile=null;
+    document.getElementById("fileInfo").style.display="none";
+    showStatus("Could not open this PDF. It may be password-protected, damaged, or unsupported. "+(err.message||""),"error");
+  }
+}
+function getSettings(){
+  const level=document.querySelector('input[name="quality"]:checked').value;
+  if(level==="small")return {scale:1.15,jpeg:0.48};
+  if(level==="quality")return {scale:2.0,jpeg:0.88};
+  return {scale:1.5,jpeg:0.68};
+}
+async function compressPdf(){
+  if(!selectedFile||busy)return;
+  setBusy(true);
+  document.getElementById("result").style.display="none";
+  try{
+    const data=new Uint8Array(await selectedFile.arrayBuffer());
+    const pdf=await pdfjsLib.getDocument({data}).promise;
+    const settings=getSettings();
+    let output=null;
+    for(let i=1;i<=pdf.numPages;i++){
+      showStatus("Compressing page "+i+" of "+pdf.numPages+"...");
+      const page=await pdf.getPage(i);
+      const viewport=page.getViewport({scale:settings.scale});
+      const canvas=document.createElement("canvas");
+      const context=canvas.getContext("2d",{alpha:false});
+      canvas.width=Math.ceil(viewport.width);
+      canvas.height=Math.ceil(viewport.height);
+      context.fillStyle="#ffffff";
+      context.fillRect(0,0,canvas.width,canvas.height);
+      await page.render({canvasContext:context,viewport}).promise;
+      const image=canvas.toDataURL("image/jpeg",settings.jpeg);
+      const orientation=viewport.width>=viewport.height?"landscape":"portrait";
+      const {jsPDF}=window.jspdf;
+      if(!output){
+        output=new jsPDF({orientation,unit:"pt",format:[viewport.width,viewport.height],compress:true});
+      }else{
+        output.addPage([viewport.width,viewport.height],orientation);
+      }
+      output.addImage(image,"JPEG",0,0,viewport.width,viewport.height,undefined,"FAST");
+      canvas.width=1;canvas.height=1;
+    }
+    const blob=output.output("blob");
+    if(!blob||!blob.size)throw new Error("The compressed PDF could not be created.");
+    compressedBlob=blob;
+    const original=selectedFile.size;
+    const saved=Math.max(0,original-blob.size);
+    const percent=original?((saved/original)*100):0;
+    document.getElementById("originalSize").textContent=formatSize(original);
+    document.getElementById("compressedSize").textContent=formatSize(blob.size);
+    document.getElementById("reduction").textContent=blob.size<original?percent.toFixed(1)+"%":"No reduction";
+    document.getElementById("previewArea").innerHTML="<p class='note'>"+(blob.size<original?"Your PDF is now smaller.":"This version is not smaller than the original. Try High Compression for a smaller output.")+"</p>";
+    document.getElementById("result").style.display="block";
+    showStatus("Compression finished successfully. Review the file sizes before downloading.","success");
+  }catch(err){
+    showStatus("Compression failed. "+(err.message||"Please try another PDF or a different compression level."),"error");
+  }finally{
+    setBusy(false);
+  }
+}
+document.getElementById("compressBtn").addEventListener("click",compressPdf);
+document.getElementById("removeFile").addEventListener("click",resetTool);
+document.getElementById("compressAgain").addEventListener("click",()=>{
+  document.getElementById("result").style.display="none";
+  showStatus("Choose a compression level and click Compress PDF.");
+});
+document.getElementById("downloadBtn").addEventListener("click",()=>{
+  if(!compressedBlob)return;
+  const url=URL.createObjectURL(compressedBlob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=(selectedFile.name.replace(/\.pdf$/i,"")||"document")+"_compressed.pdf";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+});
+input.addEventListener("change",e=>loadFile(e.target.files[0]));
+dropZone.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag");});
+dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("drag"));
+dropZone.addEventListener("drop",e=>{
+  e.preventDefault();dropZone.classList.remove("drag");
+  const file=e.dataTransfer.files&&e.dataTransfer.files[0];
+  if(file)loadFile(file);
+});
+</script>
+</body>
+</html>
