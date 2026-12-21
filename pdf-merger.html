@@ -4,120 +4,90 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free PDF Merger Online | AllToolKit</title>
-<meta name="description" content="Merge multiple PDF files into one PDF online for free with AllToolKit. Arrange, remove and combine PDF files easily.">
+<meta name="description" content="Merge multiple PDF files into one PDF online for free with AllToolKit.">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#172033}
-header{background:#fff;padding:20px 7%;border-bottom:1px solid #eee}
-.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}
-.logo span{color:#2457d6}
-main{max-width:850px;margin:40px auto;padding:20px}
-h1{text-align:center;font-size:32px}
-.sub{text-align:center;color:#667085;margin-bottom:30px}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#172033}
+header{background:#fff;padding:20px 7%;border-bottom:1px solid #eee}.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}.logo span{color:#2457d6}
+main{max-width:850px;margin:40px auto;padding:20px}h1{text-align:center;font-size:32px}.sub{text-align:center;color:#667085;margin-bottom:30px}
 .panel{background:white;padding:28px;border-radius:14px;box-shadow:0 5px 25px #17203312}
-.upload{border:2px dashed #9aadd1;border-radius:12px;padding:35px;text-align:center;background:#f9fbff}
-.upload input{max-width:100%;margin-top:15px}
-button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;font-weight:600}
-.primary{background:#2457d6;color:white}
-.danger{background:#fff0f0;color:#c62828}
-button:disabled{opacity:.5;cursor:not-allowed}
-#fileList{margin-top:22px}
-.file{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e5e9f2;border-radius:9px;margin-bottom:10px;background:#fff;cursor:grab;transition:background .15s,border-color .15s}
-.file:active{cursor:grabbing}
-.file.dragging{opacity:.45;border:2px dashed #2457d6;background:#f2f6ff}
-.file.drag-over{border:2px solid #2457d6;background:#f4f7ff}
-.drag-handle{font-size:22px;line-height:1;color:#8291aa;user-select:none;cursor:grab;padding:0 4px}
-.fileinfo{flex:1;min-width:0}
-.filename{font-weight:600;overflow-wrap:anywhere}
-.filesize{font-size:12px;color:#667085;margin-top:4px}
-.actions{display:flex;gap:5px;flex-wrap:wrap}
-.actions button{padding:8px 10px}
-#mergeBtn{width:100%;margin-top:20px;padding:15px;font-size:16px}
-#status{text-align:center;margin-top:15px;color:#2457d6}
+.upload{border:2px dashed #9aadd1;border-radius:12px;padding:30px 20px;text-align:center;background:#f9fbff;transition:.15s}.upload.drag-active{border-color:#2457d6;background:#edf3ff}.upload p{color:#667085;margin:10px 0}.upload input{max-width:100%;margin-top:12px}.hint{font-size:13px;color:#667085}
+button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;font-weight:600}.primary{background:#2457d6;color:white}.danger{background:#fff0f0;color:#c62828}button:disabled{opacity:.5;cursor:not-allowed}
+#fileList{margin-top:22px}.file{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e5e9f2;border-radius:9px;margin-bottom:10px;background:#fff}
+.file.sortable-ghost{opacity:.35;background:#edf3ff}.file.sortable-chosen{border-color:#2457d6;box-shadow:0 4px 14px #2457d622}
+.drag-handle{font-size:23px;line-height:1;color:#8291aa;user-select:none;cursor:grab;padding:5px 7px;touch-action:none}.fileinfo{flex:1;min-width:0}
+.filename{font-weight:600;overflow-wrap:anywhere}.filesize{font-size:12px;color:#667085;margin-top:4px}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.actions button{padding:8px 10px}
+#mergeBtn{width:100%;margin-top:20px;padding:15px;font-size:16px}#status{text-align:center;margin-top:15px;color:#2457d6;line-height:1.5}
 .note{font-size:13px;color:#667085;line-height:1.6;margin-top:22px}
-@media(max-width:600px){main{margin:15px auto;padding:12px}.panel{padding:17px}.file{align-items:flex-start;flex-wrap:wrap}.actions{margin-left:34px;width:100%}}
+@media(max-width:600px){main{margin:15px auto;padding:12px}.panel{padding:17px}.file{gap:8px}.actions button{padding:8px}}
 </style>
 </head>
 <body>
-<header>
-<a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a>
-</header>
+<header><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
 <main>
-<h1>PDF Merger</h1>
-<p class="sub">Combine multiple PDF files into one document for free.</p>
+<h1>PDF Merger</h1><p class="sub">Combine multiple PDF files into one document for free.</p>
 <div class="panel">
-<div class="upload">
-<strong>Select PDF files to merge</strong>
-<p>Choose multiple PDF files from your device</p>
+<div class="upload" id="dropZone">
+<strong>Drop PDF files here</strong><p>or select files from your device</p>
 <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple>
+<div class="hint">Add multiple PDFs at once, or add more files later.</div>
 </div>
 <div id="fileList"></div>
 <button class="primary" id="mergeBtn" disabled>Merge PDF Files</button>
-<div id="status"></div>
-<p class="note">Your files are processed in your browser. Keep this page open while merging. Drag and drop files to change their order. The order shown above determines the order of pages in the final PDF.</p>
-</div>
-</main>
+<div id="status" role="status" aria-live="polite"></div>
+<p class="note">Your files are processed in your browser. Keep this page open while merging. Drag a file using the dotted handle to change its position. You can also drop PDF files into the upload area. The order shown above determines the order of pages in the final PDF.</p>
+</div></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
 <script>
-const input=document.getElementById("pdfInput");
-const list=document.getElementById("fileList");
-const mergeBtn=document.getElementById("mergeBtn");
-const status=document.getElementById("status");
+const input=document.getElementById("pdfInput"),dropZone=document.getElementById("dropZone");
+const list=document.getElementById("fileList"),mergeBtn=document.getElementById("mergeBtn"),status=document.getElementById("status");
 let files=[];
-let draggedIndex=null;
-function formatSize(bytes){return bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";}
+function formatSize(bytes){return bytes<1048576?(bytes/1024).toFixed(1)+" KB":(bytes/1048576).toFixed(2)+" MB";}
+function addFiles(selected){
+ let added=0,skipped=0;
+ for(const file of Array.from(selected)){
+  if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){skipped++;continue;}
+  if(files.some(old=>old.name===file.name&&old.size===file.size&&old.lastModified===file.lastModified)){skipped++;continue;}
+  files.push(file);added++;
+ }
+ render();
+ status.textContent=added?(added+" PDF file(s) added successfully."+(skipped?" "+skipped+" file(s) skipped.":"")):"No new PDF files added. Please choose valid PDF files.";
+}
 function render(){
-list.innerHTML="";
-files.forEach((file,index)=>{
-const item=document.createElement("div");
-item.className="file";item.draggable=true;item.dataset.index=index;
-const handle=document.createElement("div");handle.className="drag-handle";handle.textContent="та┐";handle.title="Drag to reorder";
-const info=document.createElement("div");info.className="fileinfo";
-const name=document.createElement("div");name.className="filename";name.textContent=(index+1)+". "+file.name;
-const size=document.createElement("div");size.className="filesize";size.textContent=formatSize(file.size);
-info.append(name,size);
-const actions=document.createElement("div");actions.className="actions";
-const remove=document.createElement("button");remove.textContent="Remove";remove.className="danger";remove.draggable=false;
-remove.onclick=()=>{files.splice(index,1);render();};actions.appendChild(remove);
-item.append(handle,info,actions);
-item.addEventListener("dragstart",event=>{draggedIndex=index;item.classList.add("dragging");event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(index));});
-item.addEventListener("dragover",event=>{event.preventDefault();event.dataTransfer.dropEffect="move";item.classList.add("drag-over");});
-item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));
-item.addEventListener("drop",event=>{
-event.preventDefault();item.classList.remove("drag-over");
-const from=draggedIndex,to=Number(item.dataset.index);
-if(from===null||from===to)return;
-const moved=files.splice(from,1)[0];files.splice(to,0,moved);draggedIndex=null;render();
-});
-item.addEventListener("dragend",()=>{draggedIndex=null;document.querySelectorAll(".file").forEach(row=>row.classList.remove("dragging","drag-over"));});
-list.appendChild(item);
-});
-mergeBtn.disabled=files.length<2;
+ list.innerHTML="";
+ files.forEach((file,index)=>{
+  const item=document.createElement("div");item.className="file";
+  const handle=document.createElement("span");handle.className="drag-handle";handle.textContent="та┐";handle.title="Hold and drag to reorder";
+  const info=document.createElement("div");info.className="fileinfo";
+  const name=document.createElement("div");name.className="filename";name.textContent=(index+1)+". "+file.name;
+  const size=document.createElement("div");size.className="filesize";size.textContent=formatSize(file.size);info.append(name,size);
+  const actions=document.createElement("div");actions.className="actions";
+  const remove=document.createElement("button");remove.type="button";remove.textContent="Remove";remove.className="danger";
+  remove.onclick=()=>{files.splice(index,1);render();status.textContent="File removed.";};
+  actions.appendChild(remove);item.append(handle,info,actions);list.appendChild(item);
+ });
+ mergeBtn.disabled=files.length<2;
 }
-input.addEventListener("change",()=>{
-const selected=Array.from(input.files);let added=0;
-for(const file of selected){
-if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))continue;
-if(files.some(existing=>existing.name===file.name&&existing.size===file.size))continue;
-files.push(file);added++;
-}
-input.value="";status.textContent=added?"Files added successfully.":"No new PDF files added.";render();
-});
+input.addEventListener("change",()=>{addFiles(input.files);input.value="";});
+["dragenter","dragover"].forEach(type=>dropZone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();dropZone.classList.add("drag-active");}));
+["dragleave","dragend"].forEach(type=>dropZone.addEventListener(type,event=>{event.preventDefault();event.stopPropagation();if(!dropZone.contains(event.relatedTarget))dropZone.classList.remove("drag-active");}));
+dropZone.addEventListener("drop",event=>{event.preventDefault();event.stopPropagation();dropZone.classList.remove("drag-active");if(event.dataTransfer&&event.dataTransfer.files.length)addFiles(event.dataTransfer.files);});
+if(typeof Sortable!=="undefined"){
+ Sortable.create(list,{animation:160,handle:".drag-handle",draggable:".file",ghostClass:"sortable-ghost",chosenClass:"sortable-chosen",forceFallback:true,fallbackOnBody:true,fallbackTolerance:4,
+ onEnd:event=>{if(event.oldIndex===event.newIndex)return;const moved=files.splice(event.oldIndex,1)[0];files.splice(event.newIndex,0,moved);render();status.textContent="File order updated."; }});
+}else{status.textContent="Reordering could not load. Refresh the page and try again.";}
 mergeBtn.addEventListener("click",async()=>{
-if(files.length<2)return;mergeBtn.disabled=true;status.textContent="Merging PDF files... Please wait.";
-try{
-const {PDFDocument}=PDFLib;const merged=await PDFDocument.create();
-for(const file of files){
-const bytes=await file.arrayBuffer();const pdf=await PDFDocument.load(bytes);
-const pages=await merged.copyPages(pdf,pdf.getPageIndices());pages.forEach(page=>merged.addPage(page));
-}
-const result=await merged.save();const blob=new Blob([result],{type:"application/pdf"});
-const url=URL.createObjectURL(blob);const link=document.createElement("a");
-link.href=url;link.download="AllToolKit-Merged.pdf";document.body.appendChild(link);link.click();link.remove();
-setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="Success! Your merged PDF has been downloaded.";
-}catch(error){console.error(error);status.textContent="Could not merge these PDFs. Please check that the files are valid and not password-protected.";}
-finally{mergeBtn.disabled=files.length<2;}
+ if(files.length<2)return;mergeBtn.disabled=true;status.textContent="Merging PDF files... Please wait.";
+ try{
+  if(typeof PDFLib==="undefined")throw new Error("PDF library unavailable");
+  const merged=await PDFLib.PDFDocument.create();
+  for(const file of files){const pdf=await PDFLib.PDFDocument.load(await file.arrayBuffer());const pages=await merged.copyPages(pdf,pdf.getPageIndices());pages.forEach(page=>merged.addPage(page));}
+  const blob=new Blob([await merged.save()],{type:"application/pdf"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="AllToolKit-Merged.pdf";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent="Success! Your merged PDF has been downloaded.";
+ }catch(error){console.error(error);status.textContent="Could not merge these PDFs. Please check that the files are valid and not password-protected.";}
+ finally{mergeBtn.disabled=files.length<2;}
 });
 </script>
-</body>
-</html>
+</body></html>
