@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Split PDF files online for free. Extract individual pages or split PDFs by custom page ranges with AllToolKit.">
+<link rel="canonical" href="https://alltoolkitofficial.github.io/alltoolkit/pdf-splitter.html">
+<title>Free PDF Splitter Online | AllToolKit</title>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}
+header{background:#fff;border-bottom:1px solid #e5e9f2;padding:17px 6%;display:flex;align-items:center}
+.logo{font-size:27px;font-weight:800;text-decoration:none;color:#172033;letter-spacing:-1px}
+.logo span{color:#2563eb}
+main{max-width:1050px;margin:38px auto;padding:0 18px}
+.hero{text-align:center;margin-bottom:28px}
+h1{font-size:34px;margin:0 0 10px}
+.hero p{color:#64748b;margin:0}
+.panel{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:24px;margin-bottom:20px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+.dropzone{border:2px dashed #9bb6ef;border-radius:14px;padding:34px 18px;text-align:center;background:#f8faff;cursor:pointer}
+.dropzone.drag{background:#edf4ff;border-color:#2563eb}
+.dropzone strong{display:block;font-size:18px;margin-bottom:8px}
+button,.file-button{border:0;border-radius:9px;padding:11px 17px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e9efff;color:#1d4ed8}
+.danger{background:#fff0f0;color:#c62828}
+input[type=file]{display:none}
+input[type=text],input[type=number]{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+.file-info{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:15px;color:#475569}
+.section-title{font-size:20px;margin:0 0 14px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.option{border:1px solid #e2e8f0;border-radius:12px;padding:17px}
+.option h3{margin:0 0 8px;font-size:17px}
+.option p{color:#64748b;font-size:13px;line-height:1.5;margin:0 0 12px}
+.range-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.hint{font-size:12px;color:#64748b;margin-top:8px}
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:13px}
+.page-card{border:1px solid #e2e8f0;border-radius:10px;padding:9px;text-align:center;background:#fff}
+.page-card canvas{width:100%;height:auto;border:1px solid #edf0f5;border-radius:5px;background:#fff}
+.page-card span{display:block;font-size:13px;font-weight:700;margin-top:7px;color:#334155}
+.status{margin-top:14px;padding:12px;border-radius:9px;background:#f1f5f9;color:#334155;font-size:14px;display:none}
+.status.error{background:#fff1f2;color:#be123c}
+.status.success{background:#ecfdf5;color:#047857}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.note{font-size:13px;color:#64748b;line-height:1.6}
+@media(max-width:650px){h1{font-size:27px}.options{grid-template-columns:1fr}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
+<main>
+<section class="hero">
+<h1>Free PDF Splitter</h1>
+<p>Split PDF pages into separate files or extract custom page ranges.</p>
+</section>
+
+<section class="panel">
+<div class="dropzone" id="dropZone">
+<strong>Drag & drop your PDF here</strong>
+<p class="note">or choose a PDF file from your device (maximum 50 MB)</p>
+<label class="file-button" for="pdfInput">Choose PDF</label>
+<input id="pdfInput" type="file" accept="application/pdf,.pdf">
+</div>
+<div class="file-info" id="fileInfo" style="display:none">
+<span id="fileName"></span><button class="danger" id="removeFile">Remove PDF</button>
+</div>
+<div class="status" id="status" role="status"></div>
+</section>
+
+<section class="panel" id="splitOptions" style="display:none">
+<h2 class="section-title">Choose how to split your PDF</h2>
+<div class="options">
+<div class="option">
+<h3>1. Every page separately</h3>
+<p>Creates one PDF file for each page in your document. All files will be packed into one ZIP.</p>
+<button id="eachPageBtn">Split every page</button>
+</div>
+<div class="option">
+<h3>2. Custom page ranges</h3>
+<p>Enter ranges such as 1-5, 6-10. Each range becomes a separate PDF inside one ZIP.</p>
+<input type="text" id="rangesInput" placeholder="Example: 1-5, 6-10, 11-15">
+<div class="hint" id="rangeHint">Use commas to separate ranges. Page numbers start at 1.</div>
+<button id="rangeBtn" style="margin-top:12px">Split page ranges</button>
+</div>
+</div>
+<p class="note" id="pageCount"></p>
+</section>
+
+<section class="panel" id="previewPanel" style="display:none">
+<h2 class="section-title">PDF page preview</h2>
+<div class="preview-grid" id="previewGrid"></div>
+</section>
+
+<section class="panel">
+<p class="note">Your PDF is processed in your browser. It is not uploaded to an AllToolKit server. Very large or complex PDFs may take longer to process.</p>
+</section>
+</main>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const input = document.getElementById("pdfInput");
+const dropZone = document.getElementById("dropZone");
+const fileInfo = document.getElementById("fileInfo");
+const fileName = document.getElementById("fileName");
+const statusBox = document.getElementById("status");
+const optionsPanel = document.getElementById("splitOptions");
+const previewPanel = document.getElementById("previewPanel");
+const previewGrid = document.getElementById("previewGrid");
+const MAX_SIZE = 50 * 1024 * 1024;
+let selectedFile = null;
+let pdfBytes = null;
+let totalPages = 0;
+let busy = false;
+
+function showStatus(message, type="") {
+  statusBox.textContent = message;
+  statusBox.className = "status" + (type ? " " + type : "");
+  statusBox.style.display = "block";
+}
+function setBusy(value) {
+  busy = value;
+  document.getElementById("eachPageBtn").disabled = value || !selectedFile;
+  document.getElementById("rangeBtn").disabled = value || !selectedFile;
+  input.disabled = value;
+}
+function formatSize(bytes) {
+  return bytes < 1024*1024 ? (bytes/1024).toFixed(1)+" KB" : (bytes/1024/1024).toFixed(2)+" MB";
+}
+function resetTool() {
+  selectedFile = null; pdfBytes = null; totalPages = 0;
+  input.value = "";
+  fileInfo.style.display = "none";
+  optionsPanel.style.display = "none";
+  previewPanel.style.display = "none";
+  previewGrid.innerHTML = "";
+  statusBox.style.display = "none";
+  setBusy(false);
+}
+async function loadFile(file) {
+  if (busy) return;
+  if (!file) return;
+  if (!(file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf"))) {
+    showStatus("Please choose a valid PDF file.", "error"); return;
+  }
+  if (file.size > MAX_SIZE) {
+    showStatus("This PDF is larger than 50 MB. Please choose a smaller file.", "error"); return;
+  }
+  if (!file.size) {
+    showStatus("This PDF file is empty.", "error"); return;
+  }
+  resetTool();
+  selectedFile = file;
+  fileName.textContent = file.name + " (" + formatSize(file.size) + ")";
+  fileInfo.style.display = "flex";
+  showStatus("Loading PDF and preparing page previews...");
+  try {
+    const buffer = await file.arrayBuffer();
+    pdfBytes = new Uint8Array(buffer);
+    const pdfDoc = await PDFLib.PDFDocument.load(pdfBytes, {ignoreEncryption:false});
+    totalPages = pdfDoc.getPageCount();
+    if (!totalPages) throw new Error("No pages were found in this PDF.");
+    document.getElementById("pageCount").textContent = "This PDF contains " + totalPages + " page(s).";
+    optionsPanel.style.display = "block";
+    await renderPreviews(buffer);
+    showStatus("PDF ready. Choose one of the split options above.", "success");
+    setBusy(false);
+  } catch (err) {
+    selectedFile = null; pdfBytes = null; totalPages = 0;
+    optionsPanel.style.display = "none";
+    previewPanel.style.display = "none";
+    showStatus("Could not read this PDF. It may be password-protected, damaged, or unsupported. " + (err.message || ""), "error");
+    fileInfo.style.display = "none";
+  }
+}
+async function renderPreviews(buffer) {
+  previewGrid.innerHTML = "";
+  previewPanel.style.display = "block";
+  try {
+    const pdf = await pdfjsLib.getDocument({data:new Uint8Array(buffer)}).promise;
+    for (let i=1; i<=pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({scale:0.34});
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+      canvas.width = viewport.width; canvas.height = viewport.height;
+      await page.render({canvasContext:context, viewport}).promise;
+      const card = document.createElement("div");
+      card.className = "page-card";
+      const label = document.createElement("span");
+      label.textContent = "Page " + i;
+      card.appendChild(canvas); card.appendChild(label);
+      previewGrid.appendChild(card);
+    }
+  } catch (err) {
+    previewPanel.style.display = "none";
+    showStatus("PDF loaded, but page previews could not be displayed. You can still try splitting.", "");
+  }
+}
+function safeBaseName(name) {
+  return name.replace(/\.pdf$/i,"").replace(/[\\/:*?"<>|]+/g,"_").slice(0,80) || "document";
+}
+async function createPdfFromPages(sourceDoc, pageIndexes) {
+  const out = await PDFLib.PDFDocument.create();
+  const copied = await out.copyPages(sourceDoc, pageIndexes);
+  copied.forEach(page => out.addPage(page));
+  return await out.save();
+}
+async function downloadZip(jobs, zipName) {
+  if (!window.JSZip) {
+    const script = document.createElement("script");
+    script.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+    document.head.appendChild(script);
+    await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(new Error("Could not load ZIP library. Please check your internet connection and try again."));});
+  }
+  const zip = new JSZip();
+  const sourceDoc = await PDFLib.PDFDocument.load(pdfBytes);
+  for (let i=0; i<jobs.length; i++) {
+    showStatus("Creating PDF " + (i+1) + " of " + jobs.length + "...");
+    const bytes = await createPdfFromPages(sourceDoc, jobs[i].pages);
+    zip.file(jobs[i].name, bytes);
+  }
+  showStatus("Preparing ZIP download...");
+  const blob = await zip.generateAsync({type:"blob", compression:"DEFLATE"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = zipName; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+  showStatus("Done! Your ZIP file has been downloaded.", "success");
+}
+async function runSplit(jobs, zipName) {
+  if (!selectedFile || busy) return;
+  setBusy(true);
+  try {
+    await downloadZip(jobs, zipName);
+  } catch (err) {
+    showStatus(err.message || "Something went wrong while splitting the PDF.", "error");
+  } finally {
+    setBusy(false);
+  }
+}
+document.getElementById("eachPageBtn").addEventListener("click", async()=>{
+  const base = safeBaseName(selectedFile.name);
+  const jobs = Array.from({length:totalPages},(_,i)=>({name:base+"_page_"+(i+1)+".pdf",pages:[i]}));
+  await runSplit(jobs,base+"_split_pages.zip");
+});
+document.getElementById("rangeBtn").addEventListener("click", async()=>{
+  const raw = document.getElementById("rangesInput").value.trim();
+  if (!raw) { showStatus("Please enter at least one page range, for example 1-5, 6-10.", "error"); return; }
+  const parts = raw.split(",").map(s=>s.trim()).filter(Boolean);
+  const ranges = [];
+  for (const part of parts) {
+    const match = part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (!match) { showStatus("Invalid range: " + part + ". Use a format like 1-5, 6-10.", "error"); return; }
+    const start = Number(match[1]), end = Number(match[2]);
+    if (start < 1 || end < start || end > totalPages) {
+      showStatus("Range " + part + " is invalid. Enter page numbers between 1 and " + totalPages + ".", "error"); return;
+    }
+    ranges.push({start,end});
+  }
+  ranges.sort((a,b)=>a.start-b.start);
+  for (let i=1;i<ranges.length;i++) {
+    if (ranges[i].start <= ranges[i-1].end) {
+      showStatus("Page ranges overlap. Please enter separate, non-overlapping ranges.", "error"); return;
+    }
+  }
+  const base = safeBaseName(selectedFile.name);
+  const jobs = ranges.map((r,i)=>({
+    name:base+"_pages_"+r.start+"-"+r.end+".pdf",
+    pages:Array.from({length:r.end-r.start+1},(_,j)=>r.start-1+j)
+  }));
+  await runSplit(jobs,base+"_split_ranges.zip");
+});
+document.getElementById("removeFile").addEventListener("click",resetTool);
+input.addEventListener("change",e=>loadFile(e.target.files[0]));
+dropZone.addEventListener("dragover",e=>{e.preventDefault();dropZone.classList.add("drag");});
+dropZone.addEventListener("dragleave",()=>dropZone.classList.remove("drag"));
+dropZone.addEventListener("drop",e=>{
+  e.preventDefault();dropZone.classList.remove("drag");
+  const file=e.dataTransfer.files && e.dataTransfer.files[0];
+  if(file) loadFile(file);
+});
+</script>
+</body>
+</html>
