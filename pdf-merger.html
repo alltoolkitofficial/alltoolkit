@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,11 +19,14 @@ h1{text-align:center;font-size:32px}
 .upload input{max-width:100%;margin-top:15px}
 button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;font-weight:600}
 .primary{background:#2457d6;color:white}
-.secondary{background:#edf2ff;color:#2457d6}
 .danger{background:#fff0f0;color:#c62828}
 button:disabled{opacity:.5;cursor:not-allowed}
 #fileList{margin-top:22px}
-.file{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e5e9f2;border-radius:9px;margin-bottom:10px;background:#fff}
+.file{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e5e9f2;border-radius:9px;margin-bottom:10px;background:#fff;cursor:grab;transition:background .15s,border-color .15s}
+.file:active{cursor:grabbing}
+.file.dragging{opacity:.45;border:2px dashed #2457d6;background:#f2f6ff}
+.file.drag-over{border:2px solid #2457d6;background:#f4f7ff}
+.drag-handle{font-size:22px;line-height:1;color:#8291aa;user-select:none;cursor:grab;padding:0 4px}
 .fileinfo{flex:1;min-width:0}
 .filename{font-weight:600;overflow-wrap:anywhere}
 .filesize{font-size:12px;color:#667085;margin-top:4px}
@@ -33,7 +35,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #mergeBtn{width:100%;margin-top:20px;padding:15px;font-size:16px}
 #status{text-align:center;margin-top:15px;color:#2457d6}
 .note{font-size:13px;color:#667085;line-height:1.6;margin-top:22px}
-@media(max-width:600px){main{margin:15px auto;padding:12px}.panel{padding:17px}.file{align-items:flex-start;flex-wrap:wrap}.actions{width:100%}}
+@media(max-width:600px){main{margin:15px auto;padding:12px}.panel{padding:17px}.file{align-items:flex-start;flex-wrap:wrap}.actions{margin-left:34px;width:100%}}
 </style>
 </head>
 <body>
@@ -52,10 +54,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div id="fileList"></div>
 <button class="primary" id="mergeBtn" disabled>Merge PDF Files</button>
 <div id="status"></div>
-<p class="note">Your files are processed in your browser. Keep this page open while merging. The order shown above determines the order of pages in the final PDF.</p>
+<p class="note">Your files are processed in your browser. Keep this page open while merging. Drag and drop files to change their order. The order shown above determines the order of pages in the final PDF.</p>
 </div>
 </main>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 const input=document.getElementById("pdfInput");
@@ -63,103 +64,59 @@ const list=document.getElementById("fileList");
 const mergeBtn=document.getElementById("mergeBtn");
 const status=document.getElementById("status");
 let files=[];
-
-function formatSize(bytes){
-return bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";
-}
-
+let draggedIndex=null;
+function formatSize(bytes){return bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";}
 function render(){
 list.innerHTML="";
 files.forEach((file,index)=>{
 const item=document.createElement("div");
-item.className="file";
-
-const info=document.createElement("div");
-info.className="fileinfo";
-const name=document.createElement("div");
-name.className="filename";
-name.textContent=(index+1)+". "+file.name;
-const size=document.createElement("div");
-size.className="filesize";
-size.textContent=formatSize(file.size);
+item.className="file";item.draggable=true;item.dataset.index=index;
+const handle=document.createElement("div");handle.className="drag-handle";handle.textContent="та┐";handle.title="Drag to reorder";
+const info=document.createElement("div");info.className="fileinfo";
+const name=document.createElement("div");name.className="filename";name.textContent=(index+1)+". "+file.name;
+const size=document.createElement("div");size.className="filesize";size.textContent=formatSize(file.size);
 info.append(name,size);
-
-const actions=document.createElement("div");
-actions.className="actions";
-
-function actionButton(label,className,callback,disabled=false){
-const btn=document.createElement("button");
-btn.textContent=label;
-btn.className=className;
-btn.disabled=disabled;
-btn.onclick=callback;
-actions.appendChild(btn);
-}
-actionButton("↑","secondary",()=>move(index,-1),index===0);
-actionButton("↓","secondary",()=>move(index,1),index===files.length-1);
-actionButton("Remove","danger",()=>{files.splice(index,1);render();});
-
-item.append(info,actions);
+const actions=document.createElement("div");actions.className="actions";
+const remove=document.createElement("button");remove.textContent="Remove";remove.className="danger";remove.draggable=false;
+remove.onclick=()=>{files.splice(index,1);render();};actions.appendChild(remove);
+item.append(handle,info,actions);
+item.addEventListener("dragstart",event=>{draggedIndex=index;item.classList.add("dragging");event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(index));});
+item.addEventListener("dragover",event=>{event.preventDefault();event.dataTransfer.dropEffect="move";item.classList.add("drag-over");});
+item.addEventListener("dragleave",()=>item.classList.remove("drag-over"));
+item.addEventListener("drop",event=>{
+event.preventDefault();item.classList.remove("drag-over");
+const from=draggedIndex,to=Number(item.dataset.index);
+if(from===null||from===to)return;
+const moved=files.splice(from,1)[0];files.splice(to,0,moved);draggedIndex=null;render();
+});
+item.addEventListener("dragend",()=>{draggedIndex=null;document.querySelectorAll(".file").forEach(row=>row.classList.remove("dragging","drag-over"));});
 list.appendChild(item);
 });
 mergeBtn.disabled=files.length<2;
 }
-
-function move(index,direction){
-const newIndex=index+direction;
-if(newIndex<0||newIndex>=files.length)return;
-[files[index],files[newIndex]]=[files[newIndex],files[index]];
-render();
-}
-
 input.addEventListener("change",()=>{
-const selected=Array.from(input.files);
-let added=0;
+const selected=Array.from(input.files);let added=0;
 for(const file of selected){
 if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))continue;
-if(files.some(existing=>existing.name===file.name&&existing.size===file.size)){
-continue;
+if(files.some(existing=>existing.name===file.name&&existing.size===file.size))continue;
+files.push(file);added++;
 }
-files.push(file);
-added++;
-}
-input.value="";
-status.textContent=added?"Files added successfully.":"No new PDF files added.";
-render();
+input.value="";status.textContent=added?"Files added successfully.":"No new PDF files added.";render();
 });
-
 mergeBtn.addEventListener("click",async()=>{
-if(files.length<2)return;
-mergeBtn.disabled=true;
-status.textContent="Merging PDF files... Please wait.";
+if(files.length<2)return;mergeBtn.disabled=true;status.textContent="Merging PDF files... Please wait.";
 try{
-const {PDFDocument}=PDFLib;
-const merged=await PDFDocument.create();
-
+const {PDFDocument}=PDFLib;const merged=await PDFDocument.create();
 for(const file of files){
-const bytes=await file.arrayBuffer();
-const pdf=await PDFDocument.load(bytes);
-const pages=await merged.copyPages(pdf,pdf.getPageIndices());
-pages.forEach(page=>merged.addPage(page));
+const bytes=await file.arrayBuffer();const pdf=await PDFDocument.load(bytes);
+const pages=await merged.copyPages(pdf,pdf.getPageIndices());pages.forEach(page=>merged.addPage(page));
 }
-
-const result=await merged.save();
-const blob=new Blob([result],{type:"application/pdf"});
-const url=URL.createObjectURL(blob);
-const link=document.createElement("a");
-link.href=url;
-link.download="AllToolKit-Merged.pdf";
-document.body.appendChild(link);
-link.click();
-link.remove();
-setTimeout(()=>URL.revokeObjectURL(url),1000);
-status.textContent="Success! Your merged PDF has been downloaded.";
-}catch(error){
-console.error(error);
-status.textContent="Could not merge these PDFs. Please check that the files are valid and not password-protected.";
-}finally{
-mergeBtn.disabled=files.length<2;
-}
+const result=await merged.save();const blob=new Blob([result],{type:"application/pdf"});
+const url=URL.createObjectURL(blob);const link=document.createElement("a");
+link.href=url;link.download="AllToolKit-Merged.pdf";document.body.appendChild(link);link.click();link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="Success! Your merged PDF has been downloaded.";
+}catch(error){console.error(error);status.textContent="Could not merge these PDFs. Please check that the files are valid and not password-protected.";}
+finally{mergeBtn.disabled=files.length<2;}
 });
 </script>
 </body>
