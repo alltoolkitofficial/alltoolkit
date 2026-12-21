@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free QR Code Generator | AllToolKit</title>
+<meta name="description" content="Create and download QR codes for URLs, text, phone numbers and more with AllToolKit's free QR Code Generator.">
+<link rel="canonical" href="https://alltoolkitofficial.github.io/alltoolkit/qr-code-generator.html">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}header{height:94px;background:#fff;border-bottom:1px solid #e7eaf0;display:flex;align-items:center;padding:0 max(6%,calc((100% - 1200px)/2))}.logo{font-size:36px;font-weight:800;letter-spacing:-1.5px;text-decoration:none;color:#172033}.logo span{color:#2864df}.container{max-width:850px;margin:48px auto;padding:0 20px}.intro{text-align:center;margin-bottom:34px}.intro h1{font-size:42px;margin:0 0 14px}.intro p{font-size:18px;color:#667085;line-height:1.5;margin:0}.panel,.privacy{background:#fff;border:1px solid #e7eaf0;border-radius:20px;padding:32px;box-shadow:0 8px 24px rgba(16,24,40,.04)}label{display:block;font-weight:700;margin-bottom:10px;font-size:17px}textarea,select{width:100%;border:1px solid #d0d5dd;border-radius:11px;padding:14px;font:16px Arial;color:#172033;background:#fff;outline:none}textarea{min-height:125px;resize:vertical}textarea:focus,select:focus{border-color:#98aef0} .controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}.field select{height:50px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}.btn{border:0;border-radius:10px;padding:15px 23px;font-size:16px;font-weight:700;cursor:pointer}.primary{background:#2864df;color:#fff}.secondary{background:#edf2ff;color:#2456bf}.btn:disabled{opacity:.5;cursor:not-allowed}.result{display:none;text-align:center;margin-top:28px;padding-top:26px;border-top:1px solid #e7eaf0}.qr-wrap{display:inline-flex;justify-content:center;align-items:center;background:#fff;padding:16px;border:1px solid #e5e7eb;border-radius:12px;min-height:100px;min-width:100px}.qr-wrap img,.qr-wrap canvas{max-width:100%;height:auto}.hint{color:#667085;font-size:14px;margin-top:14px}.error{color:#c62828;font-size:14px;margin-top:10px;display:none}.privacy{margin-top:24px;color:#667085;line-height:1.6;font-size:15px}.privacy p{margin:0}.footer{text-align:center;color:#98a2b3;font-size:13px;padding:30px 15px}@media(max-width:600px){header{height:76px}.logo{font-size:30px}.container{margin:32px auto}.intro h1{font-size:32px}.intro p{font-size:16px}.panel,.privacy{padding:22px}.controls{grid-template-columns:1fr}.actions .btn{width:100%}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
+<main class="container">
+<section class="intro"><h1>Free QR Code Generator</h1><p>Create a QR code for a website, text, phone number or any link. Download it as a PNG image.</p></section>
+<section class="panel">
+<label for="qrText">Enter text or URL</label>
+<textarea id="qrText" maxlength="2000" placeholder="https://example.com or type your text here..."></textarea>
+<div class="controls">
+<div class="field"><label for="qrSize">QR Code Size</label><select id="qrSize"><option value="200">200 × 200 px</option><option value="300" selected>300 × 300 px</option><option value="500">500 × 500 px</option><option value="800">800 × 800 px</option></select></div>
+<div class="field"><label for="qrLevel">Error Correction</label><select id="qrLevel"><option value="L">Low</option><option value="M" selected>Medium</option><option value="Q">Quartile</option><option value="H">High</option></select></div>
+</div>
+<div class="error" id="errorMsg">Please enter some text or a URL to create your QR code.</div>
+<div class="actions"><button class="btn primary" id="generateBtn" type="button">Generate QR Code</button><button class="btn secondary" id="clearBtn" type="button">Clear</button></div>
+<div class="result" id="result">
+<h2>Your QR Code</h2>
+<div class="qr-wrap" id="qrOutput"></div>
+<p class="hint">Scan this QR code with a phone camera.</p>
+<div class="actions" style="justify-content:center"><button class="btn primary" id="downloadBtn" type="button">Download PNG</button></div>
+</div>
+</section>
+<section class="privacy"><p><strong>Privacy:</strong> Your text or URL is processed in your browser. AllToolKit does not upload or store the content you enter.</p></section>
+</main>
+<footer class="footer">© 2026 AllToolKit. All rights reserved.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const textInput=document.getElementById('qrText');
+const sizeInput=document.getElementById('qrSize');
+const levelInput=document.getElementById('qrLevel');
+const output=document.getElementById('qrOutput');
+const result=document.getElementById('result');
+const errorMsg=document.getElementById('errorMsg');
+let currentQR=null;
+function generateQR(){
+ const value=textInput.value.trim();
+ if(!value){errorMsg.style.display='block';result.style.display='none';textInput.focus();return;}
+ if(typeof QRCode==='undefined'){errorMsg.textContent='QR code library could not load. Please check your internet connection and try again.';errorMsg.style.display='block';return;}
+ errorMsg.style.display='none';output.innerHTML='';
+ const size=Number(sizeInput.value);
+ const levelMap={L:QRCode.CorrectLevel.L,M:QRCode.CorrectLevel.M,Q:QRCode.CorrectLevel.Q,H:QRCode.CorrectLevel.H};
+ currentQR=new QRCode(output,{text:value,width:size,height:size,colorDark:'#000000',colorLight:'#ffffff',correctLevel:levelMap[levelInput.value]});
+ result.style.display='block';
+}
+document.getElementById('generateBtn').addEventListener('click',generateQR);
+document.getElementById('clearBtn').addEventListener('click',()=>{textInput.value='';output.innerHTML='';result.style.display='none';errorMsg.style.display='none';currentQR=null;textInput.focus();});
+document.getElementById('downloadBtn').addEventListener('click',()=>{
+ const canvas=output.querySelector('canvas');const img=output.querySelector('img');let dataURL='';
+ if(canvas)dataURL=canvas.toDataURL('image/png');else if(img){const image=new Image();image.crossOrigin='anonymous';image.onload=()=>{const c=document.createElement('canvas');c.width=image.naturalWidth;c.height=image.naturalHeight;c.getContext('2d').drawImage(image,0,0);download(c.toDataURL('image/png'));};image.src=img.src;return;}
+ if(dataURL)download(dataURL);
+});
+function download(url){const a=document.createElement('a');a.href=url;a.download='alltoolkit-qr-code.png';document.body.appendChild(a);a.click();a.remove();}
+</script>
+</body>
+</html>
