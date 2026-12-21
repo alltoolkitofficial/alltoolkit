@@ -18,7 +18,12 @@ h1{font-size:34px;margin:0 0 10px}
 .hero p{color:#64748b;margin:0;line-height:1.5}
 .panel{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:25px;margin-bottom:20px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
 label{display:block;font-weight:700;margin-bottom:9px}
-input[type=date]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;color:#172033;background:#fff}
+.date-display{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;color:#172033;background:#fff;text-align:left;font-weight:400}
+.date-picker{display:none;position:relative;margin-top:8px;border:1px solid #dbe2ec;border-radius:12px;padding:14px;background:#fff;box-shadow:0 12px 30px rgba(15,23,42,.12);max-width:360px;z-index:5}
+.date-picker.open{display:block}.picker-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.picker-nav{background:#eef3ff;color:#1d4ed8;padding:8px 12px}.picker-heading{background:transparent;color:#172033;padding:8px 10px;font-weight:700}.picker-heading:hover{background:#f1f5f9}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.calendar-grid button{padding:9px 0;background:#fff;color:#172033;font-weight:400}.calendar-grid button:hover,.calendar-grid button.selected{background:#2563eb;color:#fff}.calendar-grid button:disabled{color:#cbd5e1;background:#fff;cursor:not-allowed}.weekday{font-size:12px;color:#64748b;text-align:center;padding:7px 0}
+.year-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.year-grid button{background:#f1f5f9;color:#172033;padding:13px 6px}.year-grid button:hover{background:#dbeafe}.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.month-grid button{background:#f1f5f9;color:#172033;padding:12px 5px}.month-grid button:hover{background:#dbeafe}
 button{border:0;border-radius:9px;padding:12px 19px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:15px}
 button:hover{background:#1d4ed8}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -56,7 +61,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="form-row">
 <div>
 <label for="birthDate">Enter your date of birth</label>
-<input type="date" id="birthDate">
+<input type="hidden" id="birthDate">
+<button type="button" class="date-display" id="dateDisplay" aria-haspopup="true" aria-expanded="false">Select date of birth ▾</button>
+<div class="date-picker" id="datePicker">
+  <div class="picker-top"><button type="button" class="picker-nav" id="prevPeriod">‹</button><button type="button" class="picker-heading" id="pickerHeading">Month 2026</button><button type="button" class="picker-nav" id="nextPeriod">›</button></div>
+  <div id="pickerBody"></div>
+</div>
 <p class="hint">Select your date of birth to calculate your age.</p>
 </div>
 <button id="calculateBtn">Calculate Age</button>
@@ -99,6 +109,39 @@ const today=new Date();
 const todayLocal=new Date(today.getFullYear(),today.getMonth(),today.getDate());
 const pad=n=>String(n).padStart(2,"0");
 birthInput.max=today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+const dateDisplay=document.getElementById("dateDisplay"), datePicker=document.getElementById("datePicker"), pickerHeading=document.getElementById("pickerHeading"), pickerBody=document.getElementById("pickerBody");
+let viewYear=today.getFullYear(),viewMonth=today.getMonth(),pickerMode="days",decadeStart=Math.floor((viewYear-1)/10)*10+1;
+const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function openPicker(){datePicker.classList.add("open");dateDisplay.setAttribute("aria-expanded","true");renderPicker();}
+function closePicker(){datePicker.classList.remove("open");dateDisplay.setAttribute("aria-expanded","false");}
+dateDisplay.addEventListener("click",()=>datePicker.classList.contains("open")?closePicker():openPicker());
+document.addEventListener("click",e=>{if(!datePicker.contains(e.target)&&e.target!==dateDisplay)closePicker();});
+pickerHeading.addEventListener("click",()=>{if(pickerMode==="days"){pickerMode="months";}else{pickerMode="years";decadeStart=Math.floor((viewYear-1)/10)*10+1;}renderPicker();});
+document.getElementById("prevPeriod").addEventListener("click",()=>{if(pickerMode==="days"){viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}}else if(pickerMode==="months"){viewYear--;}else{decadeStart-=10;}renderPicker();});
+document.getElementById("nextPeriod").addEventListener("click",()=>{if(pickerMode==="days"){viewMonth++;if(viewMonth>11){viewMonth=0;viewYear++;}}else if(pickerMode==="months"){viewYear++;}else{decadeStart+=10;}renderPicker();});
+function renderPicker(){
+ pickerBody.innerHTML="";
+ if(pickerMode==="years"){
+  pickerHeading.textContent=decadeStart+"–"+(decadeStart+9);
+  const grid=document.createElement("div");grid.className="year-grid";
+  for(let y=decadeStart;y<decadeStart+10;y++){const b=document.createElement("button");b.type="button";b.textContent=y;b.disabled=y>today.getFullYear();b.addEventListener("click",()=>{viewYear=y;pickerMode="months";renderPicker();});grid.appendChild(b);}
+  pickerBody.appendChild(grid);return;
+ }
+ if(pickerMode==="months"){
+  pickerHeading.textContent=viewYear;
+  const grid=document.createElement("div");grid.className="month-grid";
+  monthNames.forEach((name,i)=>{const b=document.createElement("button");b.type="button";b.textContent=name.slice(0,3);b.disabled=viewYear>today.getFullYear()||(viewYear===today.getFullYear()&&i>today.getMonth());b.addEventListener("click",()=>{viewMonth=i;pickerMode="days";renderPicker();});grid.appendChild(b);});pickerBody.appendChild(grid);return;
+ }
+ pickerHeading.textContent=monthNames[viewMonth]+" "+viewYear;
+ const grid=document.createElement("div");grid.className="calendar-grid";
+ ["Su","Mo","Tu","We","Th","Fr","Sa"].forEach(d=>{const el=document.createElement("div");el.className="weekday";el.textContent=d;grid.appendChild(el);});
+ const first=new Date(viewYear,viewMonth,1).getDay(),count=daysInMonth(viewYear,viewMonth);
+ for(let i=0;i<first;i++)grid.appendChild(document.createElement("span"));
+ for(let day=1;day<=count;day++){const b=document.createElement("button");b.type="button";b.textContent=day;const candidate=new Date(viewYear,viewMonth,day);b.disabled=candidate>todayLocal;b.addEventListener("click",()=>{birthInput.value=viewYear+"-"+pad(viewMonth+1)+"-"+pad(day);dateDisplay.textContent=candidate.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})+" ▾";closePicker();errorBox.style.display="none";});grid.appendChild(b);}
+ pickerBody.appendChild(grid);
+}
+function renderYearChoices(start,end){pickerBody.innerHTML="";pickerHeading.textContent=start+"–"+end;const grid=document.createElement("div");grid.className="year-grid";for(let y=start;y<=end;y++){const b=document.createElement("button");b.type="button";b.textContent=y;b.addEventListener("click",()=>{viewYear=y;pickerMode="months";renderPicker();});grid.appendChild(b);}pickerBody.appendChild(grid);}
+
 
 function parseLocalDate(value){
   const parts=value.split("-").map(Number);
@@ -155,6 +198,7 @@ document.getElementById("calculateBtn").addEventListener("click",calculate);
 birthInput.addEventListener("keydown",e=>{if(e.key==="Enter")calculate();});
 document.getElementById("resetBtn").addEventListener("click",()=>{
   birthInput.value="";
+  dateDisplay.textContent="Select date of birth ▾";
   results.style.display="none";
   errorBox.style.display="none";
   birthInput.focus();
