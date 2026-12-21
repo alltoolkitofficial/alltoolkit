@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Calculate your exact age in years, months and days. Find your next birthday and total days lived with AllToolKit's free Age Calculator.">
+<link rel="canonical" href="https://alltoolkitofficial.github.io/alltoolkit/age-calculator.html">
+<title>Free Age Calculator Online | AllToolKit</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}
+header{background:#fff;border-bottom:1px solid #e5e9f2;padding:17px 6%;display:flex;align-items:center}
+.logo{font-size:27px;font-weight:800;text-decoration:none;color:#172033;letter-spacing:-1px}
+.logo span{color:#2563eb}
+main{max-width:850px;margin:38px auto;padding:0 18px}
+.hero{text-align:center;margin-bottom:28px}
+h1{font-size:34px;margin:0 0 10px}
+.hero p{color:#64748b;margin:0;line-height:1.5}
+.panel{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:25px;margin-bottom:20px;box-shadow:0 5px 18px rgba(15,23,42,.04)}
+label{display:block;font-weight:700;margin-bottom:9px}
+input[type=date]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;color:#172033;background:#fff}
+button{border:0;border-radius:9px;padding:12px 19px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:15px}
+button:hover{background:#1d4ed8}
+button:disabled{opacity:.5;cursor:not-allowed}
+.form-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.hint{font-size:13px;color:#64748b;margin-top:9px}
+.error{display:none;color:#be123c;background:#fff1f2;padding:11px;border-radius:8px;margin-top:13px;font-size:14px}
+.results{display:none}
+.result-title{font-size:20px;margin:0 0 16px}
+.age-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.age-box{background:#f3f7ff;border:1px solid #e0eaff;border-radius:12px;padding:20px 10px;text-align:center}
+.age-box strong{display:block;font-size:32px;color:#2563eb}
+.age-box span{display:block;color:#64748b;font-size:13px;margin-top:5px}
+.next{margin-top:17px;padding:16px;border-radius:11px;background:#f8fafc;border:1px solid #e5e9f2}
+.next strong{display:block;font-size:18px;margin-bottom:5px}
+.next span{font-size:14px;color:#64748b;line-height:1.5}
+.details{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}
+.detail{padding:14px;border:1px solid #e5e9f2;border-radius:10px}
+.detail span{display:block;font-size:12px;color:#64748b;margin-bottom:6px}
+.detail strong{font-size:17px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.secondary{background:#e9efff;color:#1d4ed8}
+.note{font-size:13px;color:#64748b;line-height:1.6}
+@media(max-width:600px){h1{font-size:27px}.panel{padding:18px}.form-row{grid-template-columns:1fr}.form-row button{width:100%}.age-grid{gap:7px}.age-box{padding:16px 5px}.age-box strong{font-size:26px}.details{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
+<main>
+<section class="hero">
+<h1>Free Age Calculator</h1>
+<p>Calculate your exact age in years, months and days. Find out when your next birthday is.</p>
+</section>
+
+<section class="panel">
+<div class="form-row">
+<div>
+<label for="birthDate">Enter your date of birth</label>
+<input type="date" id="birthDate">
+<p class="hint">Select your date of birth to calculate your age.</p>
+</div>
+<button id="calculateBtn">Calculate Age</button>
+</div>
+<div class="error" id="error" role="alert"></div>
+</section>
+
+<section class="panel results" id="results" aria-live="polite">
+<h2 class="result-title">Your exact age</h2>
+<div class="age-grid">
+<div class="age-box"><strong id="years">0</strong><span>Years</span></div>
+<div class="age-box"><strong id="months">0</strong><span>Months</span></div>
+<div class="age-box"><strong id="days">0</strong><span>Days</span></div>
+</div>
+<div class="next">
+<strong id="birthdayTitle">Next birthday</strong>
+<span id="birthdayText"></span>
+</div>
+<div class="details">
+<div class="detail"><span>Total days lived</span><strong id="totalDays">—</strong></div>
+<div class="detail"><span>Total weeks lived</span><strong id="totalWeeks">—</strong></div>
+<div class="detail"><span>Day of birth</span><strong id="birthWeekday">—</strong></div>
+<div class="detail"><span>Next birthday date</span><strong id="nextDate">—</strong></div>
+</div>
+<div class="actions">
+<button class="secondary" id="resetBtn">Calculate Another Age</button>
+</div>
+</section>
+
+<section class="panel">
+<p class="note">AllToolKit Age Calculator works directly in your browser. Your date of birth is not uploaded or stored by this tool.</p>
+</section>
+</main>
+
+<script>
+const birthInput=document.getElementById("birthDate");
+const errorBox=document.getElementById("error");
+const results=document.getElementById("results");
+const today=new Date();
+const todayLocal=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+const pad=n=>String(n).padStart(2,"0");
+birthInput.max=today.getFullYear()+"-"+pad(today.getMonth()+1)+"-"+pad(today.getDate());
+
+function parseLocalDate(value){
+  const parts=value.split("-").map(Number);
+  if(parts.length!==3)return null;
+  const date=new Date(parts[0],parts[1]-1,parts[2]);
+  if(date.getFullYear()!==parts[0]||date.getMonth()!==parts[1]-1||date.getDate()!==parts[2])return null;
+  return date;
+}
+function daysInMonth(year,month){return new Date(year,month+1,0).getDate();}
+function addYearsClamped(date,years){
+  const y=date.getFullYear()+years,m=date.getMonth(),d=Math.min(date.getDate(),daysInMonth(y,m));
+  return new Date(y,m,d);
+}
+function addMonthsClamped(date,months){
+  const total=date.getFullYear()*12+date.getMonth()+months;
+  const y=Math.floor(total/12),m=((total%12)+12)%12,d=Math.min(date.getDate(),daysInMonth(y,m));
+  return new Date(y,m,d);
+}
+function calculate(){
+  errorBox.style.display="none";
+  const birth=parseLocalDate(birthInput.value);
+  if(!birth){errorBox.textContent="Please enter a valid date of birth.";errorBox.style.display="block";results.style.display="none";return;}
+  if(birth>todayLocal){errorBox.textContent="Date of birth cannot be in the future.";errorBox.style.display="block";results.style.display="none";return;}
+
+  let y=todayLocal.getFullYear()-birth.getFullYear();
+  let cursor=addYearsClamped(birth,y);
+  if(cursor>todayLocal){y--;cursor=addYearsClamped(birth,y);}
+  let m=0;
+  while(m<11){
+    const next=addMonthsClamped(cursor,1);
+    if(next>todayLocal)break;
+    cursor=next;m++;
+  }
+  const remaining=Math.round((todayLocal-cursor)/86400000);
+
+  let nextBirthday=addYearsClamped(birth,todayLocal.getFullYear()-birth.getFullYear());
+  if(nextBirthday<todayLocal)nextBirthday=addYearsClamped(birth,todayLocal.getFullYear()-birth.getFullYear()+1);
+  const daysUntil=Math.round((nextBirthday-todayLocal)/86400000);
+  const totalDays=Math.round((todayLocal-birth)/86400000);
+
+  document.getElementById("years").textContent=y.toLocaleString();
+  document.getElementById("months").textContent=m.toLocaleString();
+  document.getElementById("days").textContent=remaining.toLocaleString();
+  document.getElementById("totalDays").textContent=totalDays.toLocaleString();
+  document.getElementById("totalWeeks").textContent=Math.floor(totalDays/7).toLocaleString();
+  document.getElementById("birthWeekday").textContent=birth.toLocaleDateString("en-US",{weekday:"long"});
+  document.getElementById("nextDate").textContent=nextBirthday.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  document.getElementById("birthdayTitle").textContent=daysUntil===0?"Happy Birthday! 🎉":"Your next birthday";
+  document.getElementById("birthdayText").textContent=daysUntil===0?"Your birthday is today!":daysUntil===1?"Your next birthday is tomorrow!":daysUntil+" days to go until your next birthday.";
+  results.style.display="block";
+  results.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("calculateBtn").addEventListener("click",calculate);
+birthInput.addEventListener("keydown",e=>{if(e.key==="Enter")calculate();});
+document.getElementById("resetBtn").addEventListener("click",()=>{
+  birthInput.value="";
+  results.style.display="none";
+  errorBox.style.display="none";
+  birthInput.focus();
+});
+</script>
+</body>
+</html>
