@@ -162,6 +162,7 @@ async function loadFile(file){
     if(!pdf.numPages)throw new Error("No pages found.");
     document.getElementById("settings").style.display="block";
     showStatus("PDF ready. Choose a compression level and click Compress PDF.","success");
+    setBusy(false);
   }catch(err){
     selectedFile=null;
     document.getElementById("fileInfo").style.display="none";
