@@ -26,6 +26,8 @@ label{display:block;font-weight:700;margin-bottom:9px}
 .year-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.year-grid button{background:#f1f5f9;color:#172033;padding:13px 6px}.year-grid button:hover{background:#dbeafe}.month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.month-grid button{background:#f1f5f9;color:#172033;padding:12px 5px}.month-grid button:hover{background:#dbeafe}
 button{border:0;border-radius:9px;padding:12px 19px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer;font-size:15px}
 button:hover{background:#1d4ed8}
+button:focus,button:focus-visible,.date-display:focus,.date-display:focus-visible{outline:none;box-shadow:none}
+.date-picker button:focus,.date-picker button:focus-visible{outline:none;box-shadow:none}
 button:disabled{opacity:.5;cursor:not-allowed}
 .form-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 .hint{font-size:13px;color:#64748b;margin-top:9px}
@@ -114,7 +116,9 @@ let viewYear=today.getFullYear(),viewMonth=today.getMonth(),pickerMode="days",de
 const monthNames=["January","February","March","April","May","June","July","August","September","October","November","December"];
 function openPicker(){datePicker.classList.add("open");dateDisplay.setAttribute("aria-expanded","true");renderPicker();}
 function closePicker(){datePicker.classList.remove("open");dateDisplay.setAttribute("aria-expanded","false");}
-dateDisplay.addEventListener("click",()=>datePicker.classList.contains("open")?closePicker():openPicker());
+dateDisplay.addEventListener("click",e=>{e.stopPropagation();datePicker.classList.contains("open")?closePicker():openPicker();});
+// Keep the picker open while its contents are re-rendered after selecting a year or month.
+datePicker.addEventListener("click",e=>e.stopPropagation());
 document.addEventListener("click",e=>{if(!datePicker.contains(e.target)&&e.target!==dateDisplay)closePicker();});
 pickerHeading.addEventListener("click",()=>{if(pickerMode==="days"){pickerMode="months";}else{pickerMode="years";decadeStart=Math.floor((viewYear-1)/10)*10+1;}renderPicker();});
 document.getElementById("prevPeriod").addEventListener("click",()=>{if(pickerMode==="days"){viewMonth--;if(viewMonth<0){viewMonth=11;viewYear--;}}else if(pickerMode==="months"){viewYear--;}else{decadeStart-=10;}renderPicker();});
