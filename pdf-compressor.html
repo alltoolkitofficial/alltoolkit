@@ -3,11 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Compress PDF files online for free with AllToolKit. Reduce PDF file size with adjustable compression levels directly in your browser.">
+<meta name="description" content="Optimize PDF files online for free. Reduce PDF file size while preserving selectable text and page layout with AllToolKit.">
 <link rel="canonical" href="https://alltoolkitofficial.github.io/alltoolkit/pdf-compressor.html">
 <title>Free PDF Compressor Online | AllToolKit</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}
@@ -45,9 +44,7 @@ input[type=file]{display:none}
 .stat{background:#f8fafc;border:1px solid #e5e9f2;border-radius:10px;padding:14px}
 .stat span{display:block;color:#64748b;font-size:12px;margin-bottom:6px}
 .stat strong{font-size:19px}
-.preview{display:flex;gap:14px;align-items:flex-start;margin-top:16px}
-.preview canvas{max-width:130px;height:auto;border:1px solid #e2e8f0;border-radius:6px}
-@media(max-width:650px){h1{font-size:27px}.levels,.stats{grid-template-columns:1fr}.panel{padding:17px}.preview{flex-wrap:wrap}}
+@media(max-width:650px){h1{font-size:27px}.levels,.stats{grid-template-columns:1fr}.panel{padding:17px}}
 </style>
 </head>
 <body>
@@ -55,7 +52,7 @@ input[type=file]{display:none}
 <main>
 <section class="hero">
 <h1>Free PDF Compressor</h1>
-<p>Reduce PDF file size with simple compression options.</p>
+<p>Optimize PDF file size while keeping text selectable and page layout intact.</p>
 </section>
 
 <section class="panel">
@@ -72,58 +69,57 @@ input[type=file]{display:none}
 </section>
 
 <section class="panel" id="settings" style="display:none">
-<h2 class="section-title">Choose compression level</h2>
+<h2 class="section-title">Choose optimization level</h2>
 <div class="levels">
 <label class="level">
-<input type="radio" name="quality" value="small" checked>
-<strong>High Compression</strong>
-<small>Smaller file size. Lower image quality may be noticeable.</small>
+<input type="radio" name="quality" value="maximum">
+<strong>Maximum</strong>
+<small>Apply compact PDF object storage and remove unnecessary document metadata.</small>
 </label>
 <label class="level">
-<input type="radio" name="quality" value="balanced">
+<input type="radio" name="quality" value="balanced" checked>
 <strong>Recommended</strong>
-<small>Balance between file size and visual quality.</small>
+<small>Optimize PDF structure with balanced compatibility.</small>
 </label>
 <label class="level">
-<input type="radio" name="quality" value="quality">
-<strong>High Quality</strong>
-<small>Better image clarity. File size may be larger.</small>
+<input type="radio" name="quality" value="preserve">
+<strong>Preserve Quality</strong>
+<small>Re-save the PDF structure while keeping document content intact.</small>
 </label>
 </div>
-<p class="hint">Note: To reduce file size, pages are converted to compressed images. Text in the output PDF may not be selectable or searchable. Complex PDFs may look slightly different.</p>
+<p class="hint">This version preserves selectable text and page content. It optimizes PDF structure and metadata; it does not downsample embedded images. Some PDFs are already optimized and may not become smaller.</p>
 <div class="actions"><button id="compressBtn">Compress PDF</button></div>
 </section>
 
 <section class="panel result" id="result">
-<h2 class="section-title">Compression complete</h2>
+<h2 class="section-title">Optimization result</h2>
 <div class="stats">
 <div class="stat"><span>Original size</span><strong id="originalSize">—</strong></div>
-<div class="stat"><span>Compressed size</span><strong id="compressedSize">—</strong></div>
+<div class="stat"><span>Optimized size</span><strong id="compressedSize">—</strong></div>
 <div class="stat"><span>Size reduction</span><strong id="reduction">—</strong></div>
 </div>
-<div class="preview" id="previewArea"></div>
-<div class="actions"><button id="downloadBtn">Download Compressed PDF</button><button class="secondary" id="compressAgain">Compress Again</button></div>
+<p class="note" id="resultNote"></p>
+<div class="actions"><button id="downloadBtn" style="display:none">Download Smaller PDF</button><button class="secondary" id="compressAgain">Try Another Level</button></div>
 </section>
 
 <section class="panel">
-<p class="note">Privacy: Your PDF is processed locally in your browser. It is not uploaded to an AllToolKit server. Compression works by rasterizing PDF pages, so searchable/selectable text and interactive elements may not be retained.</p>
+<p class="note">Privacy: Your PDF is processed locally in your browser. It is not uploaded to an AllToolKit server. The tool never offers a larger output as a compressed download.</p>
 </section>
 </main>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-const input = document.getElementById("pdfInput");
-const dropZone = document.getElementById("dropZone");
-const statusBox = document.getElementById("status");
-const MAX_SIZE = 50 * 1024 * 1024;
-let selectedFile = null;
-let compressedBlob = null;
-let busy = false;
+const input=document.getElementById("pdfInput");
+const dropZone=document.getElementById("dropZone");
+const statusBox=document.getElementById("status");
+const MAX_SIZE=50*1024*1024;
+let selectedFile=null;
+let optimizedBlob=null;
+let busy=false;
 
 function formatSize(bytes){
-  if(bytes < 1024) return bytes + " B";
-  if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
-  return (bytes/1024/1024).toFixed(2) + " MB";
+  if(bytes<1024)return bytes+" B";
+  if(bytes<1024*1024)return (bytes/1024).toFixed(1)+" KB";
+  return (bytes/1024/1024).toFixed(2)+" MB";
 }
 function showStatus(message,type=""){
   statusBox.textContent=message;
@@ -136,11 +132,11 @@ function setBusy(value){
   input.disabled=value;
 }
 function resetTool(){
-  selectedFile=null;compressedBlob=null;input.value="";
+  selectedFile=null;optimizedBlob=null;input.value="";
   document.getElementById("fileInfo").style.display="none";
   document.getElementById("settings").style.display="none";
   document.getElementById("result").style.display="none";
-  document.getElementById("previewArea").innerHTML="";
+  document.getElementById("downloadBtn").style.display="none";
   statusBox.style.display="none";
   setBusy(false);
 }
@@ -157,11 +153,11 @@ async function loadFile(file){
   document.getElementById("fileInfo").style.display="flex";
   showStatus("Checking PDF...");
   try{
-    const data=new Uint8Array(await file.arrayBuffer());
-    const pdf=await pdfjsLib.getDocument({data}).promise;
-    if(!pdf.numPages)throw new Error("No pages found.");
+    const bytes=new Uint8Array(await file.arrayBuffer());
+    const doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:false});
+    if(doc.getPageCount()<1)throw new Error("No pages found.");
     document.getElementById("settings").style.display="block";
-    showStatus("PDF ready. Choose a compression level and click Compress PDF.","success");
+    showStatus("PDF ready. Choose an optimization level and click Compress PDF.","success");
     setBusy(false);
   }catch(err){
     selectedFile=null;
@@ -169,57 +165,53 @@ async function loadFile(file){
     showStatus("Could not open this PDF. It may be password-protected, damaged, or unsupported. "+(err.message||""),"error");
   }
 }
-function getSettings(){
-  const level=document.querySelector('input[name="quality"]:checked').value;
-  if(level==="small")return {scale:1.15,jpeg:0.48};
-  if(level==="quality")return {scale:2.0,jpeg:0.88};
-  return {scale:1.5,jpeg:0.68};
-}
 async function compressPdf(){
   if(!selectedFile||busy)return;
   setBusy(true);
+  optimizedBlob=null;
   document.getElementById("result").style.display="none";
+  document.getElementById("downloadBtn").style.display="none";
   try{
-    const data=new Uint8Array(await selectedFile.arrayBuffer());
-    const pdf=await pdfjsLib.getDocument({data}).promise;
-    const settings=getSettings();
-    let output=null;
-    for(let i=1;i<=pdf.numPages;i++){
-      showStatus("Compressing page "+i+" of "+pdf.numPages+"...");
-      const page=await pdf.getPage(i);
-      const viewport=page.getViewport({scale:settings.scale});
-      const canvas=document.createElement("canvas");
-      const context=canvas.getContext("2d",{alpha:false});
-      canvas.width=Math.ceil(viewport.width);
-      canvas.height=Math.ceil(viewport.height);
-      context.fillStyle="#ffffff";
-      context.fillRect(0,0,canvas.width,canvas.height);
-      await page.render({canvasContext:context,viewport}).promise;
-      const image=canvas.toDataURL("image/jpeg",settings.jpeg);
-      const orientation=viewport.width>=viewport.height?"landscape":"portrait";
-      const {jsPDF}=window.jspdf;
-      if(!output){
-        output=new jsPDF({orientation,unit:"pt",format:[viewport.width,viewport.height],compress:true});
-      }else{
-        output.addPage([viewport.width,viewport.height],orientation);
-      }
-      output.addImage(image,"JPEG",0,0,viewport.width,viewport.height,undefined,"FAST");
-      canvas.width=1;canvas.height=1;
+    showStatus("Optimizing PDF structure...");
+    const bytes=new Uint8Array(await selectedFile.arrayBuffer());
+    const doc=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:false});
+    const level=document.querySelector('input[name="quality"]:checked').value;
+    if(level==="maximum"){
+      doc.setTitle("");
+      doc.setAuthor("");
+      doc.setSubject("");
+      doc.setKeywords([]);
+      doc.setCreator("AllToolKit PDF Compressor");
+      doc.setProducer("AllToolKit");
+    }else if(level==="balanced"){
+      doc.setCreator("AllToolKit PDF Compressor");
     }
-    const blob=output.output("blob");
-    if(!blob||!blob.size)throw new Error("The compressed PDF could not be created.");
-    compressedBlob=blob;
-    const original=selectedFile.size;
-    const saved=Math.max(0,original-blob.size);
-    const percent=original?((saved/original)*100):0;
-    document.getElementById("originalSize").textContent=formatSize(original);
-    document.getElementById("compressedSize").textContent=formatSize(blob.size);
-    document.getElementById("reduction").textContent=blob.size<original?percent.toFixed(1)+"%":"No reduction";
-    document.getElementById("previewArea").innerHTML="<p class='note'>"+(blob.size<original?"Your PDF is now smaller.":"This version is not smaller than the original. Try High Compression for a smaller output.")+"</p>";
+    const output=await doc.save({
+      useObjectStreams:level!=="preserve",
+      addDefaultPage:false,
+      objectsPerTick:50,
+      updateFieldAppearances:false
+    });
+    const originalSize=selectedFile.size;
+    const outputSize=output.byteLength;
+    document.getElementById("originalSize").textContent=formatSize(originalSize);
+    document.getElementById("compressedSize").textContent=formatSize(outputSize);
+    if(outputSize<originalSize){
+      const saved=originalSize-outputSize;
+      const percent=(saved/originalSize)*100;
+      optimizedBlob=new Blob([output],{type:"application/pdf"});
+      document.getElementById("reduction").textContent=percent.toFixed(1)+"%";
+      document.getElementById("resultNote").textContent="Success! The optimized PDF is smaller and its text and page content remain selectable.";
+      document.getElementById("downloadBtn").style.display="inline-block";
+      showStatus("PDF optimized successfully. Your output is smaller than the original.","success");
+    }else{
+      document.getElementById("reduction").textContent="0%";
+      document.getElementById("resultNote").textContent="This PDF is already compact, or this optimization could not reduce it. No larger file will be offered as a compressed download. Try another level or a PDF with a larger file size.";
+      showStatus("No size reduction was possible. Your original PDF has not been changed.","error");
+    }
     document.getElementById("result").style.display="block";
-    showStatus("Compression finished successfully. Review the file sizes before downloading.","success");
   }catch(err){
-    showStatus("Compression failed. "+(err.message||"Please try another PDF or a different compression level."),"error");
+    showStatus("Compression failed. "+(err.message||"Please try another PDF."),"error");
   }finally{
     setBusy(false);
   }
@@ -228,11 +220,11 @@ document.getElementById("compressBtn").addEventListener("click",compressPdf);
 document.getElementById("removeFile").addEventListener("click",resetTool);
 document.getElementById("compressAgain").addEventListener("click",()=>{
   document.getElementById("result").style.display="none";
-  showStatus("Choose a compression level and click Compress PDF.");
+  showStatus("Choose an optimization level and click Compress PDF.");
 });
 document.getElementById("downloadBtn").addEventListener("click",()=>{
-  if(!compressedBlob)return;
-  const url=URL.createObjectURL(compressedBlob);
+  if(!optimizedBlob)return;
+  const url=URL.createObjectURL(optimizedBlob);
   const a=document.createElement("a");
   a.href=url;
   a.download=(selectedFile.name.replace(/\.pdf$/i,"")||"document")+"_compressed.pdf";
