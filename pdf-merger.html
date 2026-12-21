@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free PDF Merger Online | AllToolKit</title>
+<meta name="description" content="Merge multiple PDF files into one PDF online for free with AllToolKit. Arrange, remove and combine PDF files easily.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5f7fb;color:#172033}
+header{background:#fff;padding:20px 7%;border-bottom:1px solid #eee}
+.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}
+.logo span{color:#2457d6}
+main{max-width:850px;margin:40px auto;padding:20px}
+h1{text-align:center;font-size:32px}
+.sub{text-align:center;color:#667085;margin-bottom:30px}
+.panel{background:white;padding:28px;border-radius:14px;box-shadow:0 5px 25px #17203312}
+.upload{border:2px dashed #9aadd1;border-radius:12px;padding:35px;text-align:center;background:#f9fbff}
+.upload input{max-width:100%;margin-top:15px}
+button{border:0;border-radius:7px;padding:11px 16px;cursor:pointer;font-weight:600}
+.primary{background:#2457d6;color:white}
+.secondary{background:#edf2ff;color:#2457d6}
+.danger{background:#fff0f0;color:#c62828}
+button:disabled{opacity:.5;cursor:not-allowed}
+#fileList{margin-top:22px}
+.file{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #e5e9f2;border-radius:9px;margin-bottom:10px;background:#fff}
+.fileinfo{flex:1;min-width:0}
+.filename{font-weight:600;overflow-wrap:anywhere}
+.filesize{font-size:12px;color:#667085;margin-top:4px}
+.actions{display:flex;gap:5px;flex-wrap:wrap}
+.actions button{padding:8px 10px}
+#mergeBtn{width:100%;margin-top:20px;padding:15px;font-size:16px}
+#status{text-align:center;margin-top:15px;color:#2457d6}
+.note{font-size:13px;color:#667085;line-height:1.6;margin-top:22px}
+@media(max-width:600px){main{margin:15px auto;padding:12px}.panel{padding:17px}.file{align-items:flex-start;flex-wrap:wrap}.actions{width:100%}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a>
+</header>
+<main>
+<h1>PDF Merger</h1>
+<p class="sub">Combine multiple PDF files into one document for free.</p>
+<div class="panel">
+<div class="upload">
+<strong>Select PDF files to merge</strong>
+<p>Choose multiple PDF files from your device</p>
+<input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple>
+</div>
+<div id="fileList"></div>
+<button class="primary" id="mergeBtn" disabled>Merge PDF Files</button>
+<div id="status"></div>
+<p class="note">Your files are processed in your browser. Keep this page open while merging. The order shown above determines the order of pages in the final PDF.</p>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const input=document.getElementById("pdfInput");
+const list=document.getElementById("fileList");
+const mergeBtn=document.getElementById("mergeBtn");
+const status=document.getElementById("status");
+let files=[];
+
+function formatSize(bytes){
+return bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";
+}
+
+function render(){
+list.innerHTML="";
+files.forEach((file,index)=>{
+const item=document.createElement("div");
+item.className="file";
+
+const info=document.createElement("div");
+info.className="fileinfo";
+const name=document.createElement("div");
+name.className="filename";
+name.textContent=(index+1)+". "+file.name;
+const size=document.createElement("div");
+size.className="filesize";
+size.textContent=formatSize(file.size);
+info.append(name,size);
+
+const actions=document.createElement("div");
+actions.className="actions";
+
+function actionButton(label,className,callback,disabled=false){
+const btn=document.createElement("button");
+btn.textContent=label;
+btn.className=className;
+btn.disabled=disabled;
+btn.onclick=callback;
+actions.appendChild(btn);
+}
+actionButton("↑","secondary",()=>move(index,-1),index===0);
+actionButton("↓","secondary",()=>move(index,1),index===files.length-1);
+actionButton("Remove","danger",()=>{files.splice(index,1);render();});
+
+item.append(info,actions);
+list.appendChild(item);
+});
+mergeBtn.disabled=files.length<2;
+}
+
+function move(index,direction){
+const newIndex=index+direction;
+if(newIndex<0||newIndex>=files.length)return;
+[files[index],files[newIndex]]=[files[newIndex],files[index]];
+render();
+}
+
+input.addEventListener("change",()=>{
+const selected=Array.from(input.files);
+let added=0;
+for(const file of selected){
+if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))continue;
+if(files.some(existing=>existing.name===file.name&&existing.size===file.size)){
+continue;
+}
+files.push(file);
+added++;
+}
+input.value="";
+status.textContent=added?"Files added successfully.":"No new PDF files added.";
+render();
+});
+
+mergeBtn.addEventListener("click",async()=>{
+if(files.length<2)return;
+mergeBtn.disabled=true;
+status.textContent="Merging PDF files... Please wait.";
+try{
+const {PDFDocument}=PDFLib;
+const merged=await PDFDocument.create();
+
+for(const file of files){
+const bytes=await file.arrayBuffer();
+const pdf=await PDFDocument.load(bytes);
+const pages=await merged.copyPages(pdf,pdf.getPageIndices());
+pages.forEach(page=>merged.addPage(page));
+}
+
+const result=await merged.save();
+const blob=new Blob([result],{type:"application/pdf"});
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+link.href=url;
+link.download="AllToolKit-Merged.pdf";
+document.body.appendChild(link);
+link.click();
+link.remove();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+status.textContent="Success! Your merged PDF has been downloaded.";
+}catch(error){
+console.error(error);
+status.textContent="Could not merge these PDFs. Please check that the files are valid and not password-protected.";
+}finally{
+mergeBtn.disabled=files.length<2;
+}
+});
+</script>
+</body>
+</html>
