@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word to PDF Converter | AllToolKit</title>
+<meta name="description" content="Convert Word DOCX documents to PDF online for free with AllToolKit.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f6f8fc;color:#202938}.topbar{background:#fff;border-bottom:1px solid #e6eaf0;padding:17px 24px}.logo{font-size:27px;font-weight:800;color:#17243a;text-decoration:none}.logo span{color:#4169e1}.wrap{max-width:1000px;margin:36px auto;padding:0 18px}.panel{background:#fff;border:1px solid #e7ebf2;border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(30,50,90,.06)}h1{font-size:30px;margin:0 0 10px;text-align:center} .sub{text-align:center;color:#687386;margin:0 0 26px;line-height:1.5}.drop{border:2px dashed #aebbd2;border-radius:14px;padding:38px 18px;text-align:center;background:#fafbff;cursor:pointer;transition:.2s}.drop.drag{border-color:#4169e1;background:#f1f5ff}.drop strong{display:block;font-size:18px;margin:10px 0}.drop p{color:#758197;margin:7px 0 16px}.btn{border:0;border-radius:9px;padding:12px 20px;background:#4169e1;color:#fff;font-weight:700;font-size:15px;cursor:pointer}.btn:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#edf1f8;color:#26344b}.filebox{display:none;margin-top:18px;padding:14px;border:1px solid #e5eaf2;border-radius:10px;align-items:center;justify-content:space-between;gap:12px}.filebox.show{display:flex}.filename{font-weight:700;overflow-wrap:anywhere}.muted{color:#788397;font-size:13px;margin-top:4px}.actions{text-align:center;margin-top:20px}.status{min-height:24px;text-align:center;margin:18px 0 0;color:#58657a;line-height:1.5}.progress{height:8px;background:#e9edf5;border-radius:20px;overflow:hidden;margin:14px auto 0;max-width:460px;display:none}.progress.show{display:block}.bar{height:100%;width:0;background:#4169e1;transition:width .2s}.note{margin-top:24px;padding:15px;background:#f7f9fd;border-radius:10px;color:#687386;font-size:13px;line-height:1.6}.preview{margin-top:25px;display:none}.preview.show{display:block}.preview h2{font-size:18px}.pages{display:grid;gap:16px}.page{background:#fff;border:1px solid #dfe5ef;box-shadow:0 2px 9px #1b2b4614;overflow:hidden}.page img{display:block;width:100%;height:auto}.foot{text-align:center;color:#8993a3;font-size:13px;padding:24px}.hidden-render{position:fixed;left:-20000px;top:0;width:max-content;background:white;z-index:-1}#renderArea{background:white} @media(max-width:650px){.wrap{margin:20px auto}.panel{padding:20px 15px}h1{font-size:25px}.topbar{padding:15px 18px}}
+</style>
+</head>
+<body>
+<header class="topbar"><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
+<main class="wrap"><section class="panel">
+<h1>Word to PDF Converter</h1><p class="sub">Convert your Word DOCX document into a PDF file while keeping its layout, images and tables as close to the original as possible.</p>
+<div class="drop" id="dropArea" tabindex="0" role="button" aria-label="Choose a Word document"><div style="font-size:38px">📄</div><strong>Drag &amp; drop your Word file here</strong><p>Supported format: .docx</p><button class="btn" type="button" id="browseBtn">Choose Word File</button><input id="fileInput" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden></div>
+<div class="filebox" id="fileBox"><div><div class="filename" id="fileName"></div><div class="muted" id="fileSize"></div></div><button class="btn secondary" id="removeBtn" type="button">Remove</button></div>
+<div class="actions"><button class="btn" id="convertBtn" type="button" disabled>Convert to PDF</button></div>
+<div class="progress" id="progress"><div class="bar" id="bar"></div></div><div class="status" id="status" aria-live="polite"></div>
+<div class="preview" id="preview"><h2>PDF preview</h2><div class="pages" id="pages"></div></div>
+<div class="note"><b>Privacy:</b> Your document is processed in your browser. It is not uploaded to an AllToolKit server. <br><b>Note:</b> This tool currently supports DOCX files, not older .doc files. Some complex Word fonts, page layouts or effects may render slightly differently from Microsoft Word.</div>
+</section><div class="foot">© AllToolKit · All Your Tools. All in One Place.</div></main>
+<div class="hidden-render" aria-hidden="true"><div id="renderArea"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx-preview/0.3.6/docx-preview.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(()=>{
+ const input=document.getElementById('fileInput'),drop=document.getElementById('dropArea'),browse=document.getElementById('browseBtn'),box=document.getElementById('fileBox'),nameEl=document.getElementById('fileName'),sizeEl=document.getElementById('fileSize'),remove=document.getElementById('removeBtn'),convert=document.getElementById('convertBtn'),status=document.getElementById('status'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),preview=document.getElementById('preview'),pagesEl=document.getElementById('pages'),renderArea=document.getElementById('renderArea');
+ let file=null;
+ const setStatus=t=>status.textContent=t;
+ function choose(f){if(!f)return;if(!/\.docx$/i.test(f.name)){setStatus('Please select a .docx Word file.');return;}if(f.size>30*1024*1024){setStatus('File is too large. Maximum file size is 30 MB.');return;}file=f;nameEl.textContent=f.name;sizeEl.textContent=(f.size/1024/1024).toFixed(2)+' MB';box.classList.add('show');convert.disabled=false;setStatus('Word file ready to convert.');preview.classList.remove('show');pagesEl.innerHTML='';}
+ browse.addEventListener('click',e=>{e.stopPropagation();input.click()});drop.addEventListener('click',e=>{if(e.target!==browse)input.click()});drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}});input.addEventListener('change',()=>choose(input.files[0]));
+ ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();drop.classList.add('drag')}));['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();e.stopPropagation();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>choose(e.dataTransfer.files[0]));
+ remove.addEventListener('click',()=>{file=null;input.value='';box.classList.remove('show');convert.disabled=true;setStatus('');preview.classList.remove('show');pagesEl.innerHTML='';});
+ function setProgress(v){progress.classList.add('show');bar.style.width=v+'%';}
+ convert.addEventListener('click',async()=>{
+  if(!file)return;
+  if(!window.docx||!window.html2canvas||!window.jspdf){setStatus('A required library did not load. Check your internet connection and refresh the page.');return;}
+  convert.disabled=true;setStatus('Reading Word document…');setProgress(5);pagesEl.innerHTML='';preview.classList.remove('show');renderArea.innerHTML='';
+  try{
+   const buffer=await file.arrayBuffer();
+   await window.docx.renderAsync(buffer,renderArea,null,{className:'docx',inWrapper:true,ignoreWidth:false,ignoreHeight:false,ignoreFonts:false,breakPages:true,ignoreLastRenderedPageBreak:false,experimental:false,renderHeaders:true,renderFooters:true,renderFootnotes:true,renderEndnotes:true});
+   const sections=[...renderArea.querySelectorAll('section.docx')];
+   if(!sections.length)throw new Error('Could not identify document pages.');
+   const {jsPDF}=window.jspdf;let pdf=null;
+   for(let i=0;i<sections.length;i++){
+    const el=sections[i];const canvas=await html2canvas(el,{scale:1.8,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:Math.max(el.scrollWidth,el.clientWidth)});
+    const w=el.getBoundingClientRect().width||canvas.width/1.8;const h=el.getBoundingClientRect().height||canvas.height/1.8;
+    const pw=w*.75,ph=h*.75;
+    if(!pdf)pdf=new jsPDF({orientation:pw>ph?'landscape':'portrait',unit:'pt',format:[pw,ph],compress:true});else pdf.addPage([pw,ph],pw>ph?'landscape':'portrait');
+    pdf.addImage(canvas.toDataURL('image/jpeg',.92),'JPEG',0,0,pw,ph,undefined,'FAST');
+    const img=document.createElement('img');img.src=canvas.toDataURL('image/jpeg',.82);img.alt='PDF page '+(i+1);const wrap=document.createElement('div');wrap.className='page';wrap.appendChild(img);pagesEl.appendChild(wrap);
+    setProgress(Math.round(10+(i+1)/sections.length*85));setStatus('Converting page '+(i+1)+' of '+sections.length+'…');
+   }
+   if(!pdf)throw new Error('No pages were created.');
+   let out=file.name.replace(/\.docx$/i,'')+'.pdf';pdf.save(out);preview.classList.add('show');setStatus('Conversion complete. Your PDF download has started.');setProgress(100);
+  }catch(err){console.error(err);setStatus('Conversion failed: '+(err&&err.message?err.message:'Unknown error')+'. Please try another DOCX file.');}
+  finally{convert.disabled=!file;setTimeout(()=>{progress.classList.remove('show');bar.style.width='0'},1600);}
+ });
+})();
+</script>
+</body></html>
