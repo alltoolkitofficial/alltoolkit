@@ -1,109 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDF to Word Converter | AllToolKit</title>
-<meta name="description" content="Convert PDF files into editable Word documents online with AllToolKit.">
+<meta name="description" content="Convert text-based and scanned PDF files into editable Word documents with AllToolKit.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}
-header{background:#fff;border-bottom:1px solid #e7eaf0;padding:17px 6%;display:flex;align-items:center}
-.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}.logo span{color:#4169e1}
-main{max-width:920px;margin:42px auto;padding:0 18px}.panel{background:#fff;border-radius:18px;padding:32px;box-shadow:0 8px 28px rgba(20,35,70,.07)}
-h1{text-align:center;margin:0 0 10px;font-size:30px} .sub{text-align:center;color:#697386;margin:0 0 28px;line-height:1.5}
-.drop{border:2px dashed #b8c2d3;border-radius:15px;padding:38px 18px;text-align:center;background:#fbfcff;cursor:pointer}
-.drop.drag{background:#eef3ff;border-color:#4169e1}.fileicon{font-size:38px;margin-bottom:10px}.drop strong{display:block;font-size:19px;margin-bottom:8px}
-button,.btn{border:0;border-radius:10px;padding:13px 22px;font-weight:700;font-size:15px;cursor:pointer;background:#4169e1;color:#fff}
-button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf1f8;color:#26334a}.filebox{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e2e7ef;border-radius:12px;padding:14px 16px;margin-top:18px}
-.fileinfo{min-width:0}.filename{font-weight:700;overflow-wrap:anywhere}.muted{color:#778195;font-size:13px;margin-top:4px}
-.actions{text-align:center;margin:22px 0 10px}.status{text-align:center;min-height:24px;color:#586477;line-height:1.5;margin-top:12px}
-.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:#4169e1;transition:width .2s}
-.note{background:#f6f8fc;padding:16px;border-radius:12px;color:#5e6879;font-size:13px;line-height:1.6;margin-top:24px}
-footer{text-align:center;color:#778195;font-size:13px;margin:26px 0}
-@media(max-width:600px){.panel{padding:22px 16px}h1{font-size:25px}.filebox{align-items:flex-start}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f5f7fb;color:#172033}header{background:#fff;border-bottom:1px solid #e7eaf0;padding:17px 6%}.logo{font-size:27px;font-weight:800;color:#172033;text-decoration:none}.logo span{color:#4169e1}main{max-width:920px;margin:42px auto;padding:0 18px}.panel{background:#fff;border-radius:18px;padding:32px;box-shadow:0 8px 28px rgba(20,35,70,.07)}h1{text-align:center;margin:0 0 10px;font-size:30px}.sub{text-align:center;color:#697386;margin:0 0 28px;line-height:1.5}.drop{border:2px dashed #b8c2d3;border-radius:15px;padding:38px 18px;text-align:center;background:#fbfcff;cursor:pointer}.drop.drag{background:#eef3ff;border-color:#4169e1}.drop strong{display:block;font-size:19px;margin:10px 0}.muted{color:#778195;font-size:13px;margin-top:4px}button{border:0;border-radius:10px;padding:13px 22px;font-weight:700;font-size:15px;cursor:pointer;background:#4169e1;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf1f8;color:#26334a}.filebox{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e2e7ef;border-radius:12px;padding:14px 16px;margin-top:18px}.filename{font-weight:700;overflow-wrap:anywhere}.actions{text-align:center;margin:22px 0 10px}.status{text-align:center;min-height:24px;color:#586477;line-height:1.5;margin-top:12px}.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:#4169e1;transition:width .2s}.note{background:#f6f8fc;padding:16px;border-radius:12px;color:#5e6879;font-size:13px;line-height:1.6;margin-top:24px}footer{text-align:center;color:#778195;font-size:13px;margin:26px 0}@media(max-width:600px){.panel{padding:22px 16px}h1{font-size:25px}}
 </style>
-</head>
-<body>
+</head><body>
 <header><a class="logo" href="https://alltoolkitofficial.github.io/alltoolkit/"><span>All</span>ToolKit</a></header>
-<main><section class="panel">
-<h1>PDF to Word Converter</h1>
-<p class="sub">Convert PDF pages into an editable Microsoft Word document.</p>
-<div class="drop" id="dropArea" tabindex="0" role="button" aria-label="Choose PDF file">
-<div class="fileicon">📄</div><strong>Drag &amp; drop your PDF file here</strong>
-<div class="muted">Supported format: PDF · Maximum size: 30 MB</div>
-<div style="margin-top:18px"><button type="button" id="chooseBtn">Choose PDF File</button></div>
-</div>
-<input type="file" id="fileInput" accept="application/pdf,.pdf" hidden>
-<div id="fileBox" class="filebox" hidden><div class="fileinfo"><div class="filename" id="fileName"></div><div class="muted" id="fileSize"></div></div><button type="button" class="secondary" id="removeBtn">Remove</button></div>
-<div class="actions"><button id="convertBtn" type="button" disabled>Convert to Word</button></div>
-<div class="progress" id="progressWrap" hidden><div class="bar" id="progressBar"></div></div>
-<div class="status" id="status" aria-live="polite"></div>
-<div class="note"><b>Privacy:</b> Your PDF is processed in your browser and is not uploaded to an AllToolKit server.<br><b>Note:</b> Text-based PDFs are converted into editable Word text with approximate paragraph layout. Scanned PDFs and image-only pages are not supported in this first version. Complex columns, tables, fonts and exact page layout may differ from the original PDF.</div>
+<main><section class="panel"><h1>PDF to Word Converter</h1><p class="sub">Convert text-based and scanned PDFs into editable Word documents.</p>
+<div class="drop" id="drop" tabindex="0" role="button"><div style="font-size:38px">📄</div><strong>Drag &amp; drop your PDF file here</strong><div class="muted">PDF format · Maximum size 30 MB</div><div style="margin-top:18px"><button type="button" id="choose">Choose PDF File</button></div></div>
+<input id="file" type="file" accept=".pdf,application/pdf" hidden>
+<div class="filebox" id="filebox" hidden><div style="min-width:0"><div class="filename" id="fname"></div><div class="muted" id="fsize"></div></div><button class="secondary" id="remove" type="button">Remove</button></div>
+<div class="actions"><button id="convert" type="button" disabled>Convert to Word</button></div>
+<div class="progress" id="progress" hidden><div class="bar" id="bar"></div></div><div class="status" id="status" aria-live="polite"></div>
+<div class="note"><b>Privacy:</b> Your PDF is processed in your browser and is not uploaded to an AllToolKit server.<br><b>OCR:</b> Scanned pages are read using English OCR and converted into editable text. OCR can make recognition mistakes, especially with small text, unusual fonts or low-quality scans.<br><b>Formatting:</b> Text and paragraph layout are recreated approximately. Exact page layout, tables, columns and images may not be preserved as in the original PDF.</div>
 </section><footer>© AllToolKit · All Your Tools. All in One Place.</footer></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script>
-(() => {
-"use strict";
-const $=id=>document.getElementById(id);
-const input=$("fileInput"), drop=$("dropArea"), choose=$("chooseBtn"), convert=$("convertBtn");
-let selectedFile=null;
-if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";}
-function setStatus(msg){$("status").textContent=msg;}
-function formatSize(n){return n<1024*1024?(n/1024).toFixed(1)+" KB":(n/1024/1024).toFixed(2)+" MB";}
-function useFile(file){
- if(!file)return;
- if(!(file.type==="application/pdf"||file.name.toLowerCase().endsWith(".pdf"))){setStatus("Please select a PDF file.");return;}
- if(file.size>30*1024*1024){setStatus("File is larger than 30 MB. Please choose a smaller PDF.");return;}
- selectedFile=file;$("fileName").textContent=file.name;$("fileSize").textContent=formatSize(file.size);
- $("fileBox").hidden=false;convert.disabled=false;setStatus("PDF ready. Click Convert to Word.");
+(()=>{"use strict";
+const $=id=>document.getElementById(id);let chosen=null;
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+const status=m=>$("status").textContent=m;
+const size=n=>n<1048576?(n/1024).toFixed(1)+" KB":(n/1048576).toFixed(2)+" MB";
+function pick(f){if(!f)return;if(!(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf"))){status("Please select a PDF file.");return}if(f.size>30*1048576){status("File is larger than 30 MB.");return}chosen=f;$("fname").textContent=f.name;$("fsize").textContent=size(f.size);$("filebox").hidden=false;$("convert").disabled=false;status("PDF ready. Click Convert to Word.");}
+$("choose").onclick=e=>{e.stopPropagation();$("file").click()};$("drop").onclick=e=>{if(!e.target.closest("button"))$("file").click()};$("drop").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click()}};$("file").onchange=e=>{pick(e.target.files[0]);e.target.value=""};
+["dragenter","dragover"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.add("drag")}));["dragleave","drop"].forEach(t=>$("drop").addEventListener(t,e=>{e.preventDefault();$("drop").classList.remove("drag")}));$("drop").addEventListener("drop",e=>pick(e.dataTransfer.files[0]));
+$("remove").onclick=()=>{chosen=null;$("filebox").hidden=true;$("convert").disabled=true;$("progress").hidden=true;status("")};
+function makeLines(items){return items.map(x=>x.str).filter(Boolean).join(" ").replace(/\s+/g," ").trim()}
+$("convert").onclick=async()=>{if(!chosen)return;if(!window.pdfjsLib||!window.docx||!window.Tesseract){status("A required library did not load. Check internet and refresh.");return}
+$("convert").disabled=true;$("progress").hidden=false;$("bar").style.width="0%";let worker=null;
+try{const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await chosen.arrayBuffer())}).promise;const paras=[];
+for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n);const content=await page.getTextContent();let text=makeLines(content.items);
+if(text.length<8){if(!worker){status("Loading English OCR engine (first use may take a while)...");worker=await Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")status("OCR running: "+Math.round((m.progress||0)*100)+"%")}});}
+const viewport=page.getViewport({scale:2});const canvas=document.createElement("canvas");canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);const ctx=canvas.getContext("2d");await page.render({canvasContext:ctx,viewport}).promise;const result=await worker.recognize(canvas);text=(result.data.text||"").trim();canvas.width=canvas.height=1;if(!text)throw new Error("OCR could not read page "+n+". Try a clearer PDF scan.");}
+if(n>1)paras.push(new docx.Paragraph({children:[new docx.TextRun({text:"",break:1})],pageBreakBefore:true}));
+text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>paras.push(new docx.Paragraph({children:[new docx.TextRun({text:line})],spacing:{after:100}})));
+$("bar").style.width=Math.round(n/pdf.numPages*85)+"%";status("Processing page "+n+" of "+pdf.numPages+"...");
 }
-choose.addEventListener("click",e=>{e.stopPropagation();input.click();});
-drop.addEventListener("click",e=>{if(e.target.closest("button"))return;input.click();});
-drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();input.click();}});
-input.addEventListener("change",()=>{useFile(input.files&&input.files[0]);input.value="";});
-["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag");}));
-["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag");}));
-drop.addEventListener("drop",e=>useFile(e.dataTransfer.files&&e.dataTransfer.files[0]));
-$("removeBtn").addEventListener("click",()=>{selectedFile=null;$("fileBox").hidden=true;convert.disabled=true;setStatus("");$("progressWrap").hidden=true;});
-function groupLines(items){
- const rows=[];
- for(const it of items){
-  const x=it.transform[4], y=it.transform[5], h=Math.abs(it.transform[3])||10;
-  let row=rows.find(r=>Math.abs(r.y-y)<Math.max(3,h*.35));
-  if(!row){row={y,items:[]};rows.push(row);}
-  row.items.push({x,text:it.str});
- }
- rows.sort((a,b)=>b.y-a.y);
- return rows.map(r=>r.items.sort((a,b)=>a.x-b.x).map(v=>v.text).join(" ").replace(/\s+/g," ").trim()).filter(Boolean);
-}
-convert.addEventListener("click",async()=>{
- if(!selectedFile)return;
- if(!window.pdfjsLib||!window.docx){setStatus("A required library did not load. Check your internet connection and refresh the page.");return;}
- convert.disabled=true;$("progressWrap").hidden=false;$("progressBar").style.width="0%";setStatus("Reading PDF pages...");
- try{
-  const data=await selectedFile.arrayBuffer();
-  const pdf=await pdfjsLib.getDocument({data:new Uint8Array(data)}).promise;
-  const paragraphs=[];
-  for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
-   const page=await pdf.getPage(pageNo);
-   const content=await page.getTextContent();
-   const lines=groupLines(content.items.filter(i=>i.str&&i.str.trim()));
-   if(lines.length===0)throw new Error("Page "+pageNo+" has no selectable text. Scanned/image-only PDFs are not supported yet.");
-   if(pageNo>1)paragraphs.push(new docx.Paragraph({children:[new docx.TextRun({text:"",break:1})],pageBreakBefore:true}));
-   lines.forEach(line=>paragraphs.push(new docx.Paragraph({children:[new docx.TextRun({text:line})],spacing:{after:100}})));
-   $("progressBar").style.width=Math.round(pageNo/pdf.numPages*85)+"%";
-   setStatus("Processing page "+pageNo+" of "+pdf.numPages+"...");
-  }
-  const doc=new docx.Document({sections:[{properties:{page:{margin:{top:720,right:720,bottom:720,left:720}}},children:paragraphs}]});
-  const blob=await docx.Packer.toBlob(doc);
-  const url=URL.createObjectURL(blob),a=document.createElement("a");
-  a.href=url;a.download=selectedFile.name.replace(/\.pdf$/i,"")+".docx";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  $("progressBar").style.width="100%";setStatus("Done! Your editable Word document has been downloaded.");
- }catch(err){console.error(err);setStatus("Conversion failed: "+(err&&err.message?err.message:"Unexpected error."));}
- finally{convert.disabled=!selectedFile;}
-});
+if(worker){await worker.terminate();worker=null}
+const d=new docx.Document({sections:[{properties:{page:{margin:{top:720,right:720,bottom:720,left:720}}},children:paras}]});const blob=await docx.Packer.toBlob(d);const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=chosen.name.replace(/\.pdf$/i,"")+".docx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);$("bar").style.width="100%";status("Done! Editable Word document downloaded.");
+}catch(err){console.error(err);if(worker)try{await worker.terminate()}catch(e){}status("Conversion failed: "+(err.message||"Unexpected error."))}
+finally{$("convert").disabled=!chosen}
+};
 })();
-</script>
-</body></html>
+</script></body></html>
