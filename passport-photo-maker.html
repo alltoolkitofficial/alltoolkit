@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passport Size Photo Maker | AllToolKit</title>
+<meta name="description" content="Create passport-size photos online. Crop your photo, choose a white background, and download printable photo sheets.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f8fafc;color:#172033}
+header{background:#fff;border-bottom:1px solid #e2e8f0}.head{max-width:1080px;margin:auto;padding:15px 20px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:25px;font-weight:800;color:#172033;text-decoration:none}.brand span{color:#2563eb}nav a{margin-left:20px;color:#334155;text-decoration:none;font-size:14px;font-weight:600}
+main{max-width:1000px;margin:34px auto;padding:0 18px}.intro{text-align:center;margin-bottom:24px}.intro h1{font-size:32px;margin:0 0 9px}.intro p{color:#64748b;margin:0;line-height:1.5}
+.panel{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:22px;box-shadow:0 7px 24px #0f172a08}
+.upload{border:2px dashed #b8c7dc;border-radius:12px;padding:27px;text-align:center;background:#fbfdff}.upload label,.btn{display:inline-block;border:0;border-radius:8px;background:#2563eb;color:#fff;padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer}.upload input{position:absolute;width:1px;height:1px;opacity:0}.upload p{color:#64748b;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:22px;margin-top:20px}.section-title{font-size:17px;margin:0 0 12px}.preview-box{min-height:270px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}.preview-box img{display:block;max-width:100%;max-height:440px}.empty{color:#64748b;font-size:14px;text-align:center}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:13px;font-weight:700;color:#475569}.field select,.field input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#172033}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.secondary{background:#eaf0ff;color:#1d4ed8}.btn:disabled{opacity:.45;cursor:not-allowed}
+.output{margin-top:23px;border-top:1px solid #e2e8f0;padding-top:20px}.output-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sheet-preview{background:#e2e8f0;padding:12px;border-radius:10px;display:flex;justify-content:center;overflow:auto}.sheet-preview canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 2px 8px #0002}.status{font-size:13px;color:#475569;margin-top:12px;min-height:18px}.note{font-size:12px;color:#64748b;line-height:1.5;margin-top:12px}
+footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
+@media(max-width:720px){.layout,.output-grid{grid-template-columns:1fr}.head{padding:13px}.brand{font-size:22px}.intro h1{font-size:27px}.panel{padding:15px}.controls{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="head"><a class="brand" href="index.html">All<span>Tool</span>Kit</a><nav><a href="index.html">Tools</a><a href="index.html#about">About</a></nav></div></header>
+<main>
+<section class="intro"><h1>Passport Size Photo Maker</h1><p>Create a passport-size photo and a printable sheet in a few simple steps.</p></section>
+<section class="panel">
+ <div class="upload"><div style="font-size:36px">📷</div><h3 style="margin:9px 0">Upload your photo</h3><p>Choose a clear front-facing photo (JPG, PNG or WebP, up to 20 MB).</p><label for="fileInput">Choose Photo</label><input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp"></div>
+ <div class="layout">
+  <section><h2 class="section-title">1. Crop your photo</h2><div class="preview-box" id="cropBox"><div class="empty" id="empty">Your photo will appear here.</div><img id="photo" alt="Photo to crop" style="display:none"></div><div class="actions"><button class="btn secondary" id="rotateLeft" disabled>Rotate Left</button><button class="btn secondary" id="rotateRight" disabled>Rotate Right</button><button class="btn secondary" id="resetCrop" disabled>Reset Crop</button></div></section>
+  <section><h2 class="section-title">2. Photo settings</h2><div class="controls">
+   <div class="field"><label for="size">Photo size</label><select id="size"><option value="35x45">India passport (35 × 45 mm)</option><option value="2x2">2 × 2 inch</option><option value="30x40">30 × 40 mm</option></select></div>
+   <div class="field"><label for="bg">Background</label><select id="bg"><option value="#ffffff">White</option><option value="#f1f5f9">Light grey</option><option value="#dbeafe">Light blue</option></select></div>
+   <div class="field"><label for="sheet">Print sheet</label><select id="sheet"><option value="4x6">4 × 6 inch</option><option value="a4">A4</option><option value="none">Single photo only</option></select></div>
+   <div class="field"><label for="copies">Copies on sheet</label><select id="copies"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>16</option></select></div>
+  </div><div class="actions"><button class="btn" id="make" disabled>Create Photo</button><button class="btn secondary" id="clear">Start Over</button></div><div class="status" id="status" aria-live="polite"></div></section>
+ </div>
+ <section class="output" id="output" style="display:none"><h2 class="section-title">3. Your photo and print sheet</h2><div class="output-grid"><div><p class="section-title">Single photo</p><div class="sheet-preview"><canvas id="single"></canvas></div><button class="btn" id="downloadSingle" style="margin-top:10px">Download Photo JPG</button></div><div id="sheetArea"><p class="section-title">Printable sheet</p><div class="sheet-preview"><canvas id="sheetCanvas"></canvas></div><div class="actions"><button class="btn" id="downloadSheet">Download Sheet JPG</button><button class="btn secondary" id="downloadPdf">Download Sheet PDF</button></div></div></div><p class="note">Important: This tool creates a cropped photo with a selected plain background; it does not automatically remove or replace the original background. For official applications, check the exact photo rules of the relevant authority before submitting.</p></section>
+</section>
+</main>
+<footer>© AllToolKit · Free online tools</footer>
+<script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script>
+(()=>{
+ const input=document.getElementById('fileInput'),photo=document.getElementById('photo'),empty=document.getElementById('empty');
+ const make=document.getElementById('make'),status=document.getElementById('status'),output=document.getElementById('output');
+ let cropper=null,sourceUrl='',singleBlobCanvas=null,sheetCanvas=null;
+ const byId=id=>document.getElementById(id);
+ function msg(t){status.textContent=t}
+ input.addEventListener('change',()=>{
+  const f=input.files&&input.files[0];if(!f)return;
+  if(!['image/jpeg','image/png','image/webp'].includes(f.type)){msg('Please choose a JPG, PNG or WebP photo.');return}
+  if(f.size>20*1024*1024){msg('Photo must be 20 MB or smaller.');return}
+  if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);
+  if(cropper){cropper.destroy();cropper=null}
+  photo.onload=()=>{
+   empty.style.display='none';photo.style.display='block';
+   cropper=new Cropper(photo,{viewMode:1,dragMode:'crop',aspectRatio:getRatio(),autoCropArea:.85,background:false,responsive:true,restore:false,checkOrientation:true});
+   make.disabled=false;['rotateLeft','rotateRight','resetCrop'].forEach(id=>byId(id).disabled=false);
+   output.style.display='none';msg('Drag the crop box to frame your face and shoulders. Adjust the crop before creating the photo.');
+  };
+  photo.src=sourceUrl;input.value='';
+ });
+ function getRatio(){const v=byId('size').value;if(v==='2x2')return 1;return v==='30x40'?.75:35/45}
+ byId('size').addEventListener('change',()=>{if(cropper)cropper.setAspectRatio(getRatio())});
+ byId('rotateLeft').onclick=()=>cropper&&cropper.rotate(-90);
+ byId('rotateRight').onclick=()=>cropper&&cropper.rotate(90);
+ byId('resetCrop').onclick=()=>cropper&&cropper.reset();
+ function dimensions(){
+  const v=byId('size').value;
+  if(v==='2x2')return [600,600];
+  if(v==='30x40')return [354,472];
+  return [413,531]; // 35 x 45 mm at approximately 300 DPI
+ }
+ function createSingle(){
+  const [w,h]=dimensions(),c=byId('single');c.width=w;c.height=h;
+  const x=c.getContext('2d');x.fillStyle=byId('bg').value;x.fillRect(0,0,w,h);
+  const cropped=cropper.getCroppedCanvas({width:w,height:h,fillColor:byId('bg').value,imageSmoothingEnabled:true,imageSmoothingQuality:'high'});
+  x.drawImage(cropped,0,0,w,h);return c;
+ }
+ function createSheet(single){
+  const kind=byId('sheet').value;
+  if(kind==='none'){byId('sheetArea').style.display='none';return null}
+  byId('sheetArea').style.display='block';
+  const c=byId('sheetCanvas'),x=c.getContext('2d');
+  const dpi=300;
+  if(kind==='4x6'){c.width=1200;c.height=1800}else{c.width=2480;c.height=3508}
+  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+  const copies=Number(byId('copies').value),margin=kind==='4x6'?60:100,gap=kind==='4x6'?24:35;
+  const pw=single.width,ph=single.height;
+  const cols=Math.max(1,Math.floor((c.width-2*margin+gap)/(pw+gap)));
+  const rows=Math.max(1,Math.floor((c.height-2*margin+gap)/(ph+gap)));
+  const capacity=cols*rows;
+  if(copies>capacity){msg('Too many copies for this sheet size. Choose fewer copies or A4.');return null}
+  const totalW=cols*pw+(cols-1)*gap,totalH=Math.ceil(copies/cols)*ph+(Math.ceil(copies/cols)-1)*gap;
+  const startX=Math.round((c.width-totalW)/2),startY=Math.round((c.height-totalH)/2);
+  for(let i=0;i<copies;i++){const col=i%cols,row=Math.floor(i/cols);x.drawImage(single,startX+col*(pw+gap),startY+row*(ph+gap))}
+  return c;
+ }
+ byId('make').onclick=()=>{
+  if(!cropper){msg('Please upload a photo first.');return}
+  try{
+   const single=createSingle();sheetCanvas=createSheet(single);
+   if(byId('sheet').value!=='none'&&!sheetCanvas)return;
+   output.style.display='block';msg('Photo created. Download your single photo or printable sheet below.');output.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){msg('Could not create photo: '+e.message)}
+ };
+ byId('sheet').addEventListener('change',()=>{if(output.style.display!=='none'&&cropper)byId('make').click()});
+ byId('copies').addEventListener('change',()=>{if(output.style.display!=='none'&&cropper)byId('make').click()});
+ byId('bg').addEventListener('change',()=>{if(output.style.display!=='none'&&cropper)byId('make').click()});
+ function downloadCanvas(c,name,type='image/jpeg'){if(!c)return;c.toBlob(b=>{if(!b){msg('Download could not be prepared.');return}const url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1200)},type,.95)}
+ byId('downloadSingle').onclick=()=>downloadCanvas(byId('single'),'AllToolKit-Passport-Photo.jpg');
+ byId('downloadSheet').onclick=()=>downloadCanvas(byId('sheetCanvas'),'AllToolKit-Photo-Sheet.jpg');
+ byId('downloadPdf').onclick=()=>{
+  const c=byId('sheetCanvas');if(!c)return;
+  const kind=byId('sheet').value,orientation=kind==='4x6'?'portrait':'portrait';
+  const pdf=new jspdf.jsPDF({orientation,unit:'mm',format:kind==='4x6'?[101.6,152.4]:'a4'});
+  pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,kind==='4x6'?101.6:210,kind==='4x6'?152.4:297);
+  pdf.save('AllToolKit-Photo-Sheet.pdf');
+ };
+ byId('clear').onclick=()=>{
+  if(cropper){cropper.destroy();cropper=null}if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl='';
+  photo.removeAttribute('src');photo.style.display='none';empty.style.display='block';make.disabled=true;
+  ['rotateLeft','rotateRight','resetCrop'].forEach(id=>byId(id).disabled=true);
+  output.style.display='none';msg('Upload a photo to start.');input.value='';
+ };
+})();
+</script>
+</body></html>
