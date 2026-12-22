@@ -30,9 +30,9 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
  <div class="layout">
   <section><h2 class="section-title">1. Crop your photo</h2><div class="preview-box" id="cropBox"><div class="empty" id="empty">Your photo will appear here.</div><img id="photo" alt="Photo to crop" style="display:none"></div><div class="actions"><button class="btn secondary" id="rotateLeft" disabled>Rotate Left</button><button class="btn secondary" id="rotateRight" disabled>Rotate Right</button><button class="btn secondary" id="resetCrop" disabled>Reset Crop</button></div></section>
   <section><h2 class="section-title">2. Photo settings</h2><div class="controls">
-   <div class="field"><label for="size">Photo size</label><select id="size"><option value="35x45">India passport (35 × 45 mm)</option><option value="2x2">2 × 2 inch</option><option value="30x40">30 × 40 mm</option></select></div>
+   <div class="field"><label for="size">Photo size</label><select id="size"><option value="35x45">35 × 45 mm — India / UK / Schengen</option><option value="2x2">2 × 2 inch — US / Canada</option><option value="30x40">30 × 40 mm</option><option value="40x50">40 × 50 mm</option><option value="50x50">50 × 50 mm</option><option value="33x48">33 × 48 mm</option></select></div>
    <div class="field"><label for="bg">Background</label><select id="bg"><option value="#ffffff">White</option><option value="#f1f5f9">Light grey</option><option value="#dbeafe">Light blue</option></select></div>
-   <div class="field"><label for="sheet">Print sheet</label><select id="sheet"><option value="4x6">4 × 6 inch</option><option value="a4">A4</option><option value="none">Single photo only</option></select></div>
+   <div class="field"><label for="sheet">Print sheet</label><select id="sheet"><option value="a4">A4</option><option value="none">Single photo only</option></select></div>
    <div class="field"><label for="copies">Copies on sheet</label><select id="copies"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>16</option></select></div>
   </div><div class="actions"><button class="btn" id="make" disabled>Create Photo</button><button class="btn secondary" id="clear">Start Over</button></div><div class="status" id="status" aria-live="polite"></div></section>
  </div>
@@ -63,7 +63,7 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
   };
   photo.src=sourceUrl;input.value='';
  });
- function getRatio(){const v=byId('size').value;if(v==='2x2')return 1;return v==='30x40'?.75:35/45}
+ function getRatio(){const v=byId('size').value;if(v==='2x2'||v==='50x50')return 1;if(v==='40x50')return .8;if(v==='33x48')return 33/48;if(v==='30x40')return .75;return 35/45}
  byId('size').addEventListener('change',()=>{if(cropper)cropper.setAspectRatio(getRatio())});
  byId('rotateLeft').onclick=()=>cropper&&cropper.rotate(-90);
  byId('rotateRight').onclick=()=>cropper&&cropper.rotate(90);
@@ -72,6 +72,9 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
   const v=byId('size').value;
   if(v==='2x2')return [600,600];
   if(v==='30x40')return [354,472];
+  if(v==='40x50')return [472,591];
+  if(v==='50x50')return [591,591];
+  if(v==='33x48')return [390,567];
   return [413,531]; // 35 x 45 mm at approximately 300 DPI
  }
  function createSingle(){
@@ -86,9 +89,9 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
   byId('sheetArea').style.display='block';
   const c=byId('sheetCanvas'),x=c.getContext('2d');
   const dpi=300;
-  if(kind==='4x6'){c.width=1200;c.height=1800}else{c.width=2480;c.height=3508}
+  c.width=2480;c.height=3508
   x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-  const copies=Number(byId('copies').value),margin=kind==='4x6'?60:100,gap=kind==='4x6'?24:35;
+  const copies=Number(byId('copies').value),margin=100,gap=35;
   const pw=single.width,ph=single.height;
   const cols=Math.max(1,Math.floor((c.width-2*margin+gap)/(pw+gap)));
   const rows=Math.max(1,Math.floor((c.height-2*margin+gap)/(ph+gap)));
@@ -115,9 +118,8 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
  byId('downloadSheet').onclick=()=>downloadCanvas(byId('sheetCanvas'),'AllToolKit-Photo-Sheet.jpg');
  byId('downloadPdf').onclick=()=>{
   const c=byId('sheetCanvas');if(!c)return;
-  const kind=byId('sheet').value,orientation=kind==='4x6'?'portrait':'portrait';
-  const pdf=new jspdf.jsPDF({orientation,unit:'mm',format:kind==='4x6'?[101.6,152.4]:'a4'});
-  pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,kind==='4x6'?101.6:210,kind==='4x6'?152.4:297);
+  const pdf=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+  pdf.addImage(c.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);
   pdf.save('AllToolKit-Photo-Sheet.pdf');
  };
  byId('clear').onclick=()=>{
