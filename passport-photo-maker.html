@@ -12,7 +12,7 @@ header{background:#fff;border-bottom:1px solid #e2e8f0}.head{max-width:1080px;ma
 .brand{font-size:25px;font-weight:800;color:#172033;text-decoration:none}.brand span{color:#2563eb}nav a{margin-left:20px;color:#334155;text-decoration:none;font-size:14px;font-weight:600}
 main{max-width:1000px;margin:34px auto;padding:0 18px}.intro{text-align:center;margin-bottom:24px}.intro h1{font-size:32px;margin:0 0 9px}.intro p{color:#64748b;margin:0;line-height:1.5}
 .panel{background:#fff;border:1px solid #e2e8f0;border-radius:15px;padding:22px;box-shadow:0 7px 24px #0f172a08}
-.upload{border:2px dashed #b8c7dc;border-radius:12px;padding:27px;text-align:center;background:#fbfdff}.upload label,.btn{display:inline-block;border:0;border-radius:8px;background:#2563eb;color:#fff;padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer}.upload input{position:absolute;width:1px;height:1px;opacity:0}.upload p{color:#64748b;font-size:13px}
+.upload{border:2px dashed #b8c7dc;border-radius:12px;padding:27px;text-align:center;background:#fbfdff;transition:background .15s,border-color .15s}.upload.dragover{background:#eff6ff;border-color:#2563eb}.upload label,.btn{display:inline-block;border:0;border-radius:8px;background:#2563eb;color:#fff;padding:11px 17px;font-size:14px;font-weight:700;cursor:pointer}.upload input{position:absolute;width:1px;height:1px;opacity:0}.upload p{color:#64748b;font-size:13px}
 .layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:22px;margin-top:20px}.section-title{font-size:17px;margin:0 0 12px}.preview-box{min-height:270px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:10px}.preview-box img{display:block;max-width:100%;max-height:440px}.empty{color:#64748b;font-size:14px;text-align:center}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:13px;font-weight:700;color:#475569}.field select,.field input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#172033}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.secondary{background:#eaf0ff;color:#1d4ed8}.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -49,8 +49,9 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
  let cropper=null,sourceUrl='',singleBlobCanvas=null,sheetCanvas=null;
  const byId=id=>document.getElementById(id);
  function msg(t){status.textContent=t}
- input.addEventListener('change',()=>{
-  const f=input.files&&input.files[0];if(!f)return;
+ const uploadBox=document.querySelector('.upload');
+ function loadPhoto(f){
+  if(!f)return;
   if(!['image/jpeg','image/png','image/webp'].includes(f.type)){msg('Please choose a JPG, PNG or WebP photo.');return}
   if(f.size>20*1024*1024){msg('Photo must be 20 MB or smaller.');return}
   if(sourceUrl)URL.revokeObjectURL(sourceUrl);sourceUrl=URL.createObjectURL(f);
@@ -61,8 +62,17 @@ footer{text-align:center;padding:26px;color:#64748b;font-size:12px}
    make.disabled=false;['rotateLeft','rotateRight','resetCrop'].forEach(id=>byId(id).disabled=false);
    output.style.display='none';msg('Drag the crop box to frame your face and shoulders. Adjust the crop before creating the photo.');
   };
-  photo.src=sourceUrl;input.value='';
- });
+  photo.onerror=()=>msg('This photo could not be opened. Please try another image.');
+  photo.src=sourceUrl;
+ }
+ input.addEventListener('change',()=>{loadPhoto(input.files&&input.files[0]);input.value=''});
+ ['dragenter','dragover'].forEach(type=>uploadBox.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();uploadBox.classList.add('dragover')}));
+ ['dragleave','dragend'].forEach(type=>uploadBox.addEventListener(type,e=>{e.preventDefault();e.stopPropagation();uploadBox.classList.remove('dragover')}));
+ uploadBox.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();uploadBox.classList.remove('dragover');const files=e.dataTransfer&&e.dataTransfer.files;if(files&&files.length)loadPhoto(files[0])});
+ uploadBox.addEventListener('click',e=>{if(e.target.tagName!=='LABEL')input.click()});
+ uploadBox.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}});
+ window.addEventListener('dragover',e=>e.preventDefault());
+ window.addEventListener('drop',e=>e.preventDefault());
  function getRatio(){const v=byId('size').value;if(v==='2x2'||v==='50x50')return 1;if(v==='40x50')return .8;if(v==='33x48')return 33/48;if(v==='30x40')return .75;return 35/45}
  byId('size').addEventListener('change',()=>{if(cropper)cropper.setAspectRatio(getRatio())});
  byId('rotateLeft').onclick=()=>cropper&&cropper.rotate(-90);
