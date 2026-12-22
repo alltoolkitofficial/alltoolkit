@@ -21,9 +21,10 @@
 <div class="note"><b>Privacy:</b> Your document is processed in your browser. It is not uploaded to an AllToolKit server. <br><b>Note:</b> This tool currently supports DOCX files, not older .doc files. Some complex Word fonts, page layouts or effects may render slightly differently from Microsoft Word.</div>
 </section><div class="foot">© AllToolKit · All Your Tools. All in One Place.</div></main>
 <div class="hidden-render" aria-hidden="true"><div id="renderArea"></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/docx-preview/0.3.6/docx-preview.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.7/dist/docx-preview.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script>
 (()=>{
  const input=document.getElementById('fileInput'),drop=document.getElementById('dropArea'),browse=document.getElementById('browseBtn'),box=document.getElementById('fileBox'),nameEl=document.getElementById('fileName'),sizeEl=document.getElementById('fileSize'),remove=document.getElementById('removeBtn'),convert=document.getElementById('convertBtn'),status=document.getElementById('status'),progress=document.getElementById('progress'),bar=document.getElementById('bar'),preview=document.getElementById('preview'),pagesEl=document.getElementById('pages'),renderArea=document.getElementById('renderArea');
@@ -36,7 +37,7 @@
  function setProgress(v){progress.classList.add('show');bar.style.width=v+'%';}
  convert.addEventListener('click',async()=>{
   if(!file)return;
-  if(!window.docx||!window.html2canvas||!window.jspdf){setStatus('A required library did not load. Check your internet connection and refresh the page.');return;}
+  if(!window.docx || typeof window.docx.renderAsync !== 'function' || typeof window.html2canvas !== 'function' || !window.jspdf || typeof window.jspdf.jsPDF !== 'function'){setStatus('A conversion library did not load. Refresh the page or try again in a moment.');console.error('Library status:',{docx:!!window.docx,renderAsync:typeof window.docx?.renderAsync,html2canvas:typeof window.html2canvas,jspdf:!!window.jspdf});return;}
   convert.disabled=true;setStatus('Reading Word document…');setProgress(5);pagesEl.innerHTML='';preview.classList.remove('show');renderArea.innerHTML='';
   try{
    const buffer=await file.arrayBuffer();
