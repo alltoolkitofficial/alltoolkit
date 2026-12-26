@@ -53,22 +53,106 @@ function setFile(f){if(!f)return;if(!f.name.toLowerCase().endsWith('.pdf'))retur
 function reset(){pdfFile=null;$('file').value='';$('fileInfo').style.display='none';$('extract').disabled=true;$('status').textContent='';$('choosePanel').classList.add('hidden');$('previewPanel').classList.add('hidden');detected=[];records=[];}
 $('remove').onclick=reset;
 function setProgress(p,msg){$('progress').style.display='block';$('bar').style.width=p+'%';$('status').textContent=msg;}
-function groupLines(items){let lines=[];for(const it of items.filter(x=>x.str&&x.str.trim())){let y=it.transform[5],font=Math.abs(it.transform[3])||10;let line=lines.find(l=>Math.abs(l.y-y)<Math.max(2.5,font*.35));if(!line){line={y,items:[]};lines.push(line)}line.items.push({x:it.transform[4],right:it.transform[4]+(it.width||0),text:it.str.trim()});}lines.sort((a,b)=>b.y-a.y);lines.forEach(l=>l.items.sort((a,b)=>a.x-b.x));return lines;}
-const aliases=[['Event ID','event id','event #','event number','incident id'],['CFS #','cfs','case #','case number','incident #'],['Date','date'],['Time','time'],['Nature','nature','call nature'],['Location','location','address'],['Prime Unit','prime unit','prime'],['Disp.','disp.','disp','disposition'],['Close Time','close time','closed time'],['Actual Call Type','actual call type','call type','type'],['Unit Id','unit id','unit id.','unit'],['Primary Officer','primary officer','officer']];
-function norm(s){return s.toLowerCase().replace(/[^a-z0-9#]+/g,' ').trim()}
-function findHeader(lines){let best=null;for(let i=0;i<lines.length;i++){let found=[];for(const a of aliases){let hit=lines[i].items.find(it=>a.slice(1).some(k=>norm(it.text)===norm(k)||norm(it.text).includes(norm(k))));if(hit)found.push({name:a[0],x:hit.x,aliases:a.slice(1)});}if(found.length>=3&&(!best||found.length>best.found.length))best={index:i,found};}return best;}
-function buildPageRecords(lines,header){if(!header)return [];let cols=header.found.sort((a,b)=>a.x-b.x);let bounds=cols.map((c,i)=>({name:c.name,x:c.x,left:i===0?-Infinity:(cols[i-1].x+c.x)/2,right:i===cols.length-1?Infinity:(c.x+cols[i+1].x)/2}));let out=[],current=null;for(let li=header.index+1;li<lines.length;li++){let line=lines[li],joined=line.items.map(i=>i.text).join(' ').trim();if(!joined)continue;if(findHeader([line]))continue;
- // new record when first column begins with a likely incident/case number
- let first=line.items.find(it=>it.x<bounds[0].right);let starts=first&&(/^\d{6,}$/.test(first.text.replace(/\D/g,''))||(/^\d{6,}/.test(first.text)));
- if(starts){current={};bounds.forEach(b=>current[b.name]='');out.push(current);}
- if(!current)continue;
- for(const item of line.items){let b=bounds.find(b=>item.x>=b.left&&item.x<b.right)||bounds.reduce((p,c)=>Math.abs(c.x-item.x)<Math.abs(p.x-item.x)?c:p,bounds[0]);let value=item.text.trim();current[b.name]=(current[b.name]?(current[b.name]+' '):'')+value;}
+function groupLines(items){
+ let lines=[];
+ for(const it of items.filter(x=>x.str&&x.str.trim())){
+  let y=it.transform[5],font=Math.abs(it.transform[3])||10;
+  let line=lines.find(l=>Math.abs(l.y-y)<Math.max(2.5,font*.38));
+  if(!line){line={y,items:[]};lines.push(line)}
+  line.items.push({x:it.transform[4],right:it.transform[4]+(it.width||0),text:it.str.trim(),fontName:it.fontName||'',height:font});
  }
- return {columns:cols.map(c=>c.name),records:out};}
-$('extract').onclick=async()=>{if(!pdfFile)return;$('extract').disabled=true;detected=[];records=[];customCount=0;try{if(!window.pdfjsLib)throw Error('PDF reader library did not load. Refresh and try again.');let pdf=await pdfjsLib.getDocument({data:await pdfFile.arrayBuffer()}).promise;let pageResults=[];let total=pdf.numPages;for(let n=1;n<=total;n++){setProgress(Math.round(n/total*90),'Reading page '+n+' of '+total+'...');let page=await pdf.getPage(n),content=await page.getTextContent(),lines=groupLines(content.items),head=findHeader(lines);if(head){let result=buildPageRecords(lines,head);if(result&&result.records.length){pageResults.push(result);}}}
- if(!pageResults.length)throw Error('No consistent table headings and records were detected. This tool currently needs selectable text and a recognizable table header.');let canonical=pageResults[0].columns;detected=canonical.map(name=>({name}));records=[];for(const pr of pageResults){for(const rec of pr.records){let aligned={};canonical.forEach(c=>aligned[c]=rec[c]||'');records.push(aligned);}}
- if(!records.length)throw Error('Headings were found, but no data rows were detected.');renderOptions();$('choosePanel').classList.remove('hidden');$('previewPanel').classList.add('hidden');setProgress(100,'Extraction complete: '+records.length+' data rows detected. Choose your Excel headings below.');
- }catch(e){setProgress(0,'Could not extract table: '+e.message+'\nTry a selectable-text PDF with clear table headings.');}finally{$('extract').disabled=false;}};
+ lines.sort((a,b)=>b.y-a.y);lines.forEach(l=>l.items.sort((a,b)=>a.x-b.x));return lines;
+}
+const aliases=[
+ ['Event ID',['event id','event #','event number','incident id']],
+ ['CFS #',['cfs #','cfs','case #','case number','incident #']],
+ ['Date',['date']],
+ ['Time',['time']],
+ ['Nature',['nature','call nature']],
+ ['Location',['location','address']],
+ ['Prime Unit',['prime unit','prime']],
+ ['Disp.',['disp.','disp','disposition']],
+ ['Close Time',['close time','closed time']],
+ ['Actual Call Type',['actual call type','call type','type']],
+ ['Unit Id',['unit id','unit']],
+ ['Primary Officer',['primary officer','officer']]
+];
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9#]+/g,' ').trim()}
+function mergeLineItems(items){
+ let out=[];
+ for(const it of items){
+  let prev=out[out.length-1],gap=prev?it.x-prev.right:999;
+  if(prev&&gap<12){prev.text+=' '+it.text;prev.right=Math.max(prev.right,it.right);prev.fontName+=' '+it.fontName;}
+  else out.push({...it});
+ }
+ return out;
+}
+function findHeader(lines){
+ let best=null;
+ for(let i=0;i<lines.length;i++){
+  let merged=mergeLineItems(lines[i].items),found=[];
+  for(const [name,keys] of aliases){
+   let hit=merged.find(it=>keys.some(k=>norm(it.text)===norm(k)||norm(it.text).includes(norm(k))));
+   if(hit)found.push({name,x:(hit.x+hit.right)/2,bold:/bold|heavy|black|demi/i.test(hit.fontName)});
+  }
+  // Some PDF headings are split over two nearby lines; combine the current and next line for detection.
+  if(i+1<lines.length){
+   let both=mergeLineItems([...lines[i].items,...lines[i+1].items].sort((a,b)=>a.x-b.x));
+   for(const [name,keys] of aliases){
+    if(found.some(f=>f.name===name))continue;
+    let hit=both.find(it=>keys.some(k=>norm(it.text)===norm(k)||norm(it.text).includes(norm(k))));
+    if(hit)found.push({name,x:(hit.x+hit.right)/2,bold:/bold|heavy|black|demi/i.test(hit.fontName)});
+   }
+  }
+  if(found.length>=3&&(!best||found.length>best.found.length))best={index:i,found};
+ }
+ return best;
+}
+function buildPageRecords(lines,header){
+ if(!header)return {columns:[],records:[]};
+ let cols=header.found.slice().sort((a,b)=>a.x-b.x);
+ let out=[],current=null;
+ for(let li=header.index+1;li<lines.length;li++){
+  let items=lines[li].items,joined=items.map(i=>i.text).join(' ').trim();
+  if(!joined)continue;
+  if(findHeader([lines[li]]))continue;
+  // A new row begins when the leftmost text item looks like an incident/event identifier.
+  let left=items[0],digits=left?left.text.replace(/\D/g,''):'';
+  let starts=!!left&&(/^\d{6,}$/.test(digits)||/^\d{4}-\d{5,}$/.test(left.text.trim()));
+  if(starts){current={};cols.forEach(c=>current[c.name]='');out.push(current);}
+  if(!current)continue;
+  for(const item of items){
+   let center=(item.x+item.right)/2;
+   let col=cols.reduce((best,c)=>Math.abs(c.x-center)<Math.abs(best.x-center)?c:best,cols[0]);
+   current[col.name]=(current[col.name]?(current[col.name]+' '):'')+item.text.trim();
+  }
+ }
+ return {columns:cols.map(c=>c.name),records:out};
+}
+$('extract').onclick=async()=>{if(!pdfFile)return;$('extract').disabled=true;detected=[];records=[];customCount=0;try{
+ if(!window.pdfjsLib)throw Error('PDF reader library did not load. Refresh and try again.');
+ let pdf=await pdfjsLib.getDocument({data:await pdfFile.arrayBuffer()}).promise;
+ let allRecords=[],masterHeader=null,total=pdf.numPages;
+ for(let n=1;n<=total;n++){
+  setProgress(Math.round(n/total*90),'Reading page '+n+' of '+total+'...');
+  let page=await pdf.getPage(n),content=await page.getTextContent(),lines=groupLines(content.items);
+  let pageHeader=findHeader(lines);
+  if(pageHeader){masterHeader=pageHeader;}
+  // Reuse the first detected table's column positions on continuation pages where the PDF omits repeated headings.
+  let activeHeader=pageHeader||masterHeader;
+  if(activeHeader){
+   let result=buildPageRecords(lines,activeHeader);
+   if(result.records.length)allRecords.push(...result.records);
+  }
+ }
+ if(!masterHeader)throw Error('Bold/table headings could not be detected. This PDF may be scanned or its text may not be selectable.');
+ let canonical=masterHeader.found.slice().sort((a,b)=>a.x-b.x).map(c=>c.name);
+ detected=canonical.map(name=>({name,key:name}));
+ records=allRecords.map(rec=>{let aligned={};canonical.forEach(c=>aligned[c]=rec[c]||'');return aligned;});
+ if(!records.length)throw Error('Headings were found, but no data rows were detected across '+total+' pages.');
+ renderOptions();$('choosePanel').classList.remove('hidden');$('previewPanel').classList.add('hidden');
+ setProgress(100,'All '+total+' pages processed. '+records.length+' data rows detected. Review the headings and columns below.');
+ }catch(e){setProgress(0,'Could not extract table: '+e.message+'\nPlease use a selectable-text PDF with a clear table layout.');}finally{$('extract').disabled=false;}};
 function renderOptions(){let box=$('columnOptions');box.innerHTML='';detected.forEach((c,i)=>{let div=document.createElement('div');div.className='colopt';let checked=true;div.innerHTML=`<label><input type="checkbox" data-index="${i}" ${checked?'checked':''}> Include column</label><input type="text" data-name="${i}" value="${escapeHtml(c.name)}" aria-label="Excel heading name">`;box.appendChild(div);});let source=$('customColumnSource');source.innerHTML='<option value="">Leave cells blank (fill in preview)</option>';detected.forEach(c=>{let o=document.createElement('option');o.value=c.key||c.name;o.textContent='Copy data from: '+c.name;source.appendChild(o);});}
 let customCount=0;
 $('addCustomColumn').onclick=()=>{let name=$('customColumnName').value.trim();if(!name)return alert('Please enter a column heading.');if(detected.some(c=>c.name.toLowerCase()===name.toLowerCase()))return alert('This column heading already exists.');let source=$('customColumnSource').value;let key='__custom_'+(++customCount);detected.push({name,key,sourceKey:source||null,custom:true});records.forEach(r=>{r[key]=source?(r[source]||''):'';});$('customColumnName').value='';renderOptions();let checks=[...document.querySelectorAll('#columnOptions input[type=checkbox]')];checks.forEach((c,i)=>c.checked=i===detected.length-1?true:c.checked);$('status').textContent='Custom column "'+name+'" added. Select it and apply preview.';};
